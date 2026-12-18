@@ -148,8 +148,8 @@
   <canvas id="snow-canvas" class="snow-overlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none !important;z-index:40;" aria-hidden="true"></canvas>
   <div id="app" class="app-shell">
     <!-- ==================== 1. 홈(메인) 탭 ==================== -->
-    <section id="tab-home" class="px-2.5 pt-2.5 pb-4">
-      <div class="relative w-full rounded-[22px] overflow-hidden border border-[#eadfd9] shadow-[0_10px_28px_rgba(92,61,56,0.08)] bg-gradient-to-b from-[#fefaf8] via-[#fcf5f2] to-[#f7ebe8] h-[clamp(300px,52dvh,420px)] flex flex-col justify-between">
+    <section id="tab-home" class="px-4 pt-4 pb-6">
+      <div class="relative w-full rounded-[28px] overflow-hidden border border-[#eadfd9] shadow-[0_10px_28px_rgba(92,61,56,0.08)] bg-gradient-to-b from-[#fefaf8] via-[#fcf5f2] to-[#f7ebe8] min-h-[460px] flex flex-col justify-between">
         <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
           <a
             href="https://m.cafe.naver.com/theroseempire"
@@ -195,10 +195,10 @@
           id="hero-img"
           src="./hero.png"
           alt="WITH ROSE"
-          class="hidden absolute inset-0 w-full h-full object-cover object-center z-10 pointer-events-none"
+          class="hidden w-full h-auto block object-cover relative z-10 pointer-events-none"
         />
 
-        <div id="hero-fallback" class="w-full pt-14 pb-4 px-5 flex flex-col items-center justify-between flex-1 h-full">
+        <div id="hero-fallback" class="w-full pt-20 pb-7 px-6 flex flex-col items-center justify-between flex-1">
           <div class="text-center mt-2">
             <h1 class="font-serif-title text-[42px] sm:text-[46px] font-bold leading-none text-[#a6525d]">
               WITH ROSE
@@ -275,7 +275,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 mt-3">
+      <div class="grid grid-cols-2 gap-3 mt-4">
         <button type="button" onclick="switchTab('garden')" class="card p-4 text-left active:scale-[0.98] transition">
           <div class="text-[12px] text-[#7a6d68] mb-1">나의 정원</div>
           <div class="flex items-baseline gap-1.5">
@@ -2102,10 +2102,11 @@
       if (shareBtn) shareBtn.addEventListener('click', openShareModal);
       if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
 
-      initHeroImage();
+      // 두 번째 사진처럼 깔끔한 기본 장미 일러스트를 기본으로 표시 (hero.png 사용 시 아래 주석 해제)
+      // initHeroImage();
       renderAll();
 
-      try { initSnowEffect(); } catch (e) {}
+      // try { initSnowEffect(); } catch (e) {}
     }
 
     if (document.readyState === 'loading') {
