@@ -78,7 +78,6 @@
       from { transform: translateY(28px); opacity: 0.5; }
       to { transform: translateY(0); opacity: 1; }
     }
-    /* 설정 창 전용 크기 확대 및 영화 엔딩 크레딧 스타일 */
     .modal-sheet-settings {
       max-width: 520px;
       min-height: 82dvh;
@@ -151,7 +150,6 @@
     <!-- ==================== 1. 홈(메인) 탭 ==================== -->
     <section id="tab-home" class="px-4 pt-4 pb-6">
       <div class="relative w-full rounded-[28px] overflow-hidden border border-[#eadfd9] shadow-[0_10px_28px_rgba(92,61,56,0.08)] bg-gradient-to-b from-[#fefaf8] via-[#fcf5f2] to-[#f7ebe8] min-h-[460px] flex flex-col justify-between">
-        <!-- 상단 바: 좌측 카페 링크 & 우측 공유·설정 버튼 -->
         <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
           <a
             href="https://m.cafe.naver.com/theroseempire"
@@ -193,7 +191,6 @@
           </div>
         </div>
 
-        <!-- 사용자 업로드 ./hero.png (파일이 존재할 때만 자동 표시) -->
         <img
           id="hero-img"
           src="./hero.png"
@@ -201,9 +198,7 @@
           class="hidden w-full h-auto block object-cover relative z-10 pointer-events-none"
         />
 
-        <!-- 기본 히어로 화면: 깔끔하고 예쁜 클래식 수채화 핑크/코랄 장미 -->
         <div id="hero-fallback" class="w-full pt-20 pb-7 px-6 flex flex-col items-center justify-between flex-1">
-          <!-- 상단 타이틀 -->
           <div class="text-center mt-2">
             <h1 class="font-serif-title text-[42px] sm:text-[46px] font-bold leading-none text-[#a6525d]">
               WITH ROSE
@@ -213,7 +208,6 @@
             </p>
           </div>
 
-          <!-- 클래식 수채화 핑크/코랄 장미 일러스트 (인라인 SVG) -->
           <div class="w-full max-w-[270px] aspect-square flex items-center justify-center my-2 pointer-events-none">
             <svg viewBox="0 0 300 300" class="w-full h-full" aria-label="클래식 수채화 장미 일러스트">
               <defs>
@@ -242,12 +236,8 @@
                   <stop offset="100%" stop-color="#b2c8b0" />
                 </linearGradient>
               </defs>
-
-              <!-- 부드러운 수채화 배경 번짐 -->
               <circle cx="150" cy="145" r="128" fill="url(#bgGlow)" />
               <circle cx="150" cy="145" r="96" fill="none" stroke="#e6cfd3" stroke-width="1" stroke-dasharray="3 6" opacity="0.8" />
-
-              <!-- 부드러운 줄기와 잎사귀 -->
               <path d="M150 186 C150 218 148 242 146 266" fill="none" stroke="#6f8d72" stroke-width="4.5" stroke-linecap="round" />
               <path d="M148 214 C126 202 98 202 82 184 C104 176 132 182 148 206 Z" fill="url(#leafLeft)" opacity="0.92" />
               <path d="M148 214 C126 204 106 196 90 188" fill="none" stroke="#5b785d" stroke-width="1.2" opacity="0.55" stroke-linecap="round" />
@@ -256,8 +246,6 @@
               <path d="M148 232 C164 226 178 228 188 216 C174 212 158 218 148 228 Z" fill="#95b093" opacity="0.78" />
               <path d="M112 156 C90 154 72 138 66 118 C86 120 106 134 118 152 Z" fill="#a2bba0" opacity="0.7" />
               <path d="M188 148 C210 144 228 128 234 108 C214 112 194 126 184 146 Z" fill="#a2bba0" opacity="0.65" />
-
-              <!-- 바깥쪽 장미 꽃잎 -->
               <g opacity="0.95">
                 <ellipse cx="114" cy="140" rx="40" ry="34" transform="rotate(-22 114 140)" fill="url(#petalOuter)" />
                 <ellipse cx="186" cy="138" rx="40" ry="34" transform="rotate(24 186 138)" fill="url(#petalOuter)" />
@@ -265,36 +253,28 @@
                 <ellipse cx="132" cy="164" rx="38" ry="32" transform="rotate(14 132 164)" fill="#e79da8" />
                 <ellipse cx="168" cy="164" rx="38" ry="32" transform="rotate(-14 168 164)" fill="#e496a2" />
               </g>
-
-              <!-- 중간 장미 꽃잎 -->
               <g>
                 <ellipse cx="128" cy="134" rx="30" ry="26" transform="rotate(-18 128 134)" fill="url(#petalMid)" />
                 <ellipse cx="172" cy="134" rx="30" ry="26" transform="rotate(18 172 134)" fill="url(#petalMid)" />
                 <ellipse cx="150" cy="122" rx="31" ry="25" fill="#f7d3d8" />
                 <ellipse cx="150" cy="152" rx="34" ry="24" fill="#df8895" />
               </g>
-
-              <!-- 안쪽 꽃봉오리 코어 -->
               <circle cx="150" cy="136" r="24" fill="url(#petalCore)" />
               <path d="M132 136 C132 116 168 116 168 136 C168 156 138 156 138 139 C138 127 161 127 161 139 C161 146 146 146 146 139" fill="none" stroke="#a64b5a" stroke-width="3" stroke-linecap="round" opacity="0.82" />
-              <!-- 빛 하이라이트 -->
               <path d="M126 116 C136 106 154 104 166 110" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
               <path d="M114 134 C118 124 126 118 136 116" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.45" />
-              <!-- 수채화 물방울 포인트 -->
               <circle cx="102" cy="96" r="3" fill="#e9a9b3" opacity="0.45" />
               <circle cx="204" cy="94" r="2.2" fill="#e9a9b3" opacity="0.5" />
               <circle cx="198" cy="192" r="2.5" fill="#9eb89c" opacity="0.45" />
             </svg>
           </div>
 
-          <!-- 하단 오른쪽 정렬 시그니처 -->
           <div class="w-full text-right pr-1">
             <span class="text-[13px] font-medium text-[#7a6258] tracking-wide">by 서산망고</span>
           </div>
         </div>
       </div>
 
-      <!-- 정원 요약 4칸 -->
       <div class="grid grid-cols-2 gap-3 mt-4">
         <button type="button" onclick="switchTab('garden')" class="card p-4 text-left active:scale-[0.98] transition">
           <div class="text-[12px] text-[#7a6d68] mb-1">나의 정원</div>
@@ -357,7 +337,6 @@
         </div>
       </div>
 
-      <!-- 검색창 -->
       <div class="relative mb-3">
         <svg class="w-4 h-4 text-[#9b8c86] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -366,12 +345,11 @@
           id="garden-search"
           type="text"
           oninput="renderGarden()"
-          placeholder="품종명, 영문명, 육종가, 그룹, 평가 검색"
+          placeholder="품종명, 영문명, 육종가, 장미위치, 평가 검색"
           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#eadfd9] text-[13px] focus:outline-none focus:border-[#c9727d]"
         />
       </div>
 
-      <!-- 필터 버튼 ('향기 강함' 삭제 완료) -->
       <div id="garden-filters" class="flex gap-2 overflow-x-auto hide-scroll pb-2 mb-2">
         <button type="button" data-filter="all" onclick="setGardenFilter('all')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-active-green">전체</button>
         <button type="button" data-filter="unknown" onclick="setGardenFilter('unknown')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">미상 품종</button>
@@ -379,11 +357,12 @@
         <button type="button" data-filter="multi" onclick="setGardenFilter('multi')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">2주 이상 보유</button>
       </div>
 
-      <!-- 정렬 버튼 (재클릭 시 정순 ▲ / 역순 ▼ 토글) -->
-      <div class="grid grid-cols-3 gap-2 mb-4">
+      <!-- 2x2 정렬 버튼 -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
         <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
         <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
         <button type="button" data-sort="breeder" onclick="setGardenSort('breeder')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">육종가</button>
+        <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
       </div>
 
       <div id="garden-list" class="space-y-3"></div>
@@ -430,7 +409,6 @@
         </button>
       </div>
 
-      <!-- 서브 탭 -->
       <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-white border border-[#eadfd9] mb-3">
         <button type="button" data-ntab="care" onclick="setNoteTab('care')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#4a634e] text-white">돌봄 일지</button>
         <button type="button" data-ntab="cutting" onclick="setNoteTab('cutting')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]">삽목 노트</button>
@@ -438,7 +416,6 @@
         <button type="button" data-ntab="seed" onclick="setNoteTab('seed')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]">씨앗 일기</button>
       </div>
 
-      <!-- 돌봄 일지 세부 필터 -->
       <div id="care-filter-row" class="flex gap-2 overflow-x-auto hide-scroll pb-2 mb-2">
         <button type="button" data-cfilter="전체" onclick="setCareFilter('전체')" class="cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-active-green">전체</button>
         <button type="button" data-cfilter="물주기" onclick="setCareFilter('물주기')" class="cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-idle">물주기</button>
@@ -474,7 +451,6 @@
     </nav>
   </div>
 
-  <!-- 모달 & 토스트 컨테이너 -->
   <div id="modal-root"></div>
   <div id="toast" class="toast hidden"></div>
 
@@ -501,125 +477,6 @@
       return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
     }
 
-    /* ================================================================
-       첫 터치/클릭 1회 크리스마스 오르골 멜로디 (We Wish You a Merry Christmas)
-    ================================================================ */
-    let christmasBellPlayed = false;
-
-    function playChristmasBellOnce() {
-      if (christmasBellPlayed) return;
-      christmasBellPlayed = true;
-      window.removeEventListener('click', playChristmasBellOnce);
-      window.removeEventListener('touchstart', playChristmasBellOnce);
-      window.removeEventListener('pointerdown', playChristmasBellOnce);
-
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-
-        const startMelody = () => {
-          const now = ctx.currentTime + 0.04;
-          const beat = 0.34; // 잔잔하고 따뜻한 오르골 템포
-
-          // "We Wish You a Merry Christmas" (Key of G / 밝은 오르골 음역)
-          // [주파수(Hz), 시작 박자, 길이(박)]
-          const melody = [
-            // We wish you a mer-ry Christ-mas
-            [392.00, 0.0, 1.0], // G4
-            [523.25, 1.0, 1.0], // C5
-            [523.25, 2.0, 0.5], // C5
-            [587.33, 2.5, 0.5], // D5
-            [523.25, 3.0, 0.5], // C5
-            [493.88, 3.5, 0.5], // B4
-            [440.00, 4.0, 1.0], // A4
-            [440.00, 5.0, 1.0], // A4
-
-            // We wish you a mer-ry Christ-mas
-            [440.00, 6.0, 1.0], // A4
-            [587.33, 7.0, 1.0], // D5
-            [587.33, 8.0, 0.5], // D5
-            [659.25, 8.5, 0.5], // E5
-            [587.33, 9.0, 0.5], // D5
-            [523.25, 9.5, 0.5], // C5
-            [493.88, 10.0, 1.0], // B4
-            [392.00, 11.0, 1.0], // G4
-
-            // We wish you a mer-ry Christ-mas
-            [392.00, 12.0, 1.0], // G4
-            [659.25, 13.0, 1.0], // E5
-            [659.25, 14.0, 0.5], // E5
-            [698.46, 14.5, 0.5], // F5
-            [659.25, 15.0, 0.5], // E5
-            [587.33, 15.5, 0.5], // D5
-            [523.25, 16.0, 1.0], // C5
-            [440.00, 17.0, 1.0], // A4
-
-            // And a hap-py New Year!
-            [392.00, 18.0, 0.5], // G4
-            [392.00, 18.5, 0.5], // G4
-            [440.00, 19.0, 1.0], // A4
-            [587.33, 20.0, 1.0], // D5
-            [493.88, 21.0, 1.0], // B4
-            [523.25, 22.0, 2.8]  // C5 (마무리 여운)
-          ];
-
-          melody.forEach(([freq, startBeat, durBeat]) => {
-            const t = now + startBeat * beat;
-            const dur = Math.max(0.45, durBeat * beat * 1.45);
-            // 오르골 특유의 맑은 고음역 (+1옥타브)
-            const f = freq * 2;
-
-            const oscMain = ctx.createOscillator();
-            const oscOvertone = ctx.createOscillator();
-            const gainMain = ctx.createGain();
-            const gainOvertone = ctx.createGain();
-
-            // 따뜻한 사인파 + 은은한 삼각파 배음
-            oscMain.type = 'sine';
-            oscMain.frequency.setValueAtTime(f, t);
-
-            oscOvertone.type = 'triangle';
-            oscOvertone.frequency.setValueAtTime(f * 2, t);
-
-            gainMain.gain.setValueAtTime(0.0001, t);
-            gainMain.gain.linearRampToValueAtTime(0.065, t + 0.015);
-            gainMain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-            gainOvertone.gain.setValueAtTime(0.0001, t);
-            gainOvertone.gain.linearRampToValueAtTime(0.014, t + 0.01);
-            gainOvertone.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.6);
-
-            oscMain.connect(gainMain);
-            gainMain.connect(ctx.destination);
-
-            oscOvertone.connect(gainOvertone);
-            gainOvertone.connect(ctx.destination);
-
-            oscMain.start(t);
-            oscOvertone.start(t);
-            oscMain.stop(t + dur + 0.05);
-            oscOvertone.stop(t + dur + 0.05);
-          });
-        };
-
-        if (ctx.state === 'suspended') {
-          ctx.resume().then(startMelody).catch(() => startMelody());
-        } else {
-          startMelody();
-      snowState.particles = Array.from({ length: 50 }, () => createSnowParticle(true));
-    }
-      } catch (e) {
-        // 모바일 브라우저 오디오 정책 오류 무시
-      }
-    }
-
-    function initChristmasBell() {
-      window.addEventListener('click', playChristmasBellOnce, { once: true, passive: true });
-      window.addEventListener('touchstart', playChristmasBellOnce, { once: true, passive: true });
-      window.addEventListener('pointerdown', playChristmasBellOnce, { once: true, passive: true });
-    }
-
     function todayStr() {
       const d = new Date();
       const y = d.getFullYear();
@@ -628,14 +485,13 @@
       return `${y}-${m}-${day}`;
     }
 
-    // 날짜 차이 계산: 미래일 때 D-N, 오늘 D+0, 과거 D+N
     function getDDayInfo(dateStr) {
       if (!dateStr) return { label: 'D+0', diff: 0, isFuture: false };
       const [ty, tm, td] = todayStr().split('-').map(Number);
       const [y, m, d] = dateStr.split('-').map(Number);
       const todayMs = Date.UTC(ty, tm - 1, td);
       const targetMs = Date.UTC(y, m - 1, d);
-      const diffDays = Math.round((todayMs - targetMs) / 86400000); // >0 과거, 0 오늘, <0 미래
+      const diffDays = Math.round((todayMs - targetMs) / 86400000);
       if (diffDays < 0) {
         return { label: `D-${Math.abs(diffDays)}`, diff: diffDays, isFuture: true };
       }
@@ -684,14 +540,9 @@
       memoryFallback = db;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      } catch (e) {
-        // sandboxed iframe 등에서 localStorage 제한 시 메모리로 유지
-      }
+      } catch (e) {}
     }
 
-    /* ================================================================
-       토스트 & 모달 헬퍼 (alert/confirm 미사용)
-    ================================================================ */
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -737,9 +588,6 @@
       if (typeof fn === 'function') fn();
     }
 
-    /* ================================================================
-       탭 전환 및 전체 렌더링
-    ================================================================ */
     function switchTab(tab) {
       ui.tab = tab;
       ['home', 'garden', 'wishlist', 'note'].forEach(t => {
@@ -765,9 +613,6 @@
       renderNotes();
     }
 
-    /* ================================================================
-       1. 홈 탭 렌더링
-    ================================================================ */
     function renderHome() {
       const varietySet = new Set(db.roses.map(r => (r.name || '').trim().toLowerCase()).filter(Boolean));
       const roseCountEl = document.getElementById('home-rose-count');
@@ -785,7 +630,6 @@
       if (wishReservedEl) wishReservedEl.textContent = `예약 중 ${reserved}종`;
       if (starCountEl) starCountEl.textContent = db.stars.length;
 
-      // 다가오는 일정 (미래 날짜 중 가장 가까운 것)
       const futureNotes = db.notes
         .filter(n => n.kind === 'care' && getDDayInfo(n.date).isFuture)
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -801,9 +645,6 @@
       }
     }
 
-    /* ================================================================
-       2. 나의 정원 탭
-    ================================================================ */
     function setGardenFilter(filter) {
       ui.gardenFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -826,7 +667,7 @@
     }
 
     function renderGardenSortButtons() {
-      const labels = { name: '이름순', date: '만난날', breeder: '육종가' };
+      const labels = { name: '이름순', date: '만난날', breeder: '육종가', group: '장미위치' };
       document.querySelectorAll('.sort-btn').forEach(btn => {
         const key = btn.dataset.sort;
         const active = key === ui.gardenSort;
@@ -868,6 +709,16 @@
       });
 
       items.sort((a, b) => {
+        if (ui.gardenSort === 'group') {
+          const ga = (a.group || '').trim();
+          const gb = (b.group || '').trim();
+          if (!ga && !gb) return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+          if (!ga) return 1;
+          if (!gb) return -1;
+          const cmp = ga.localeCompare(gb, 'ko');
+          if (cmp !== 0) return ui.gardenSortDir === 'asc' ? cmp : -cmp;
+          return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+        }
         let cmp = 0;
         if (ui.gardenSort === 'date') cmp = (a.date || '').localeCompare(b.date || '');
         else if (ui.gardenSort === 'breeder') cmp = (a.breeder || 'ㅎ').localeCompare(b.breeder || 'ㅎ', 'ko');
@@ -960,7 +811,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">소속 그룹</label>
+                <label class="block text-[12px] font-semibold text-[#5c4e49]">장미위치</label>
                 <button type="button" onclick="openGroupManagerModal('${r ? r.id : ''}')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">관리</button>
               </div>
               <select id="rose-group" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
@@ -1151,9 +1002,6 @@
       showToast('완전 삭제했어요.');
     }
 
-    /* ================================================================
-       3. 위시리스트 탭
-    ================================================================ */
     function setWishFilter(f) {
       ui.wishFilter = f;
       document.querySelectorAll('.wfilter-btn').forEach(btn => {
@@ -1299,9 +1147,6 @@
       showToast('삭제했어요.');
     }
 
-    /* ================================================================
-       4. 가드닝 노트 탭 (미래 D-, 오늘 D+0, 과거 D+ 분리 계산)
-    ================================================================ */
     function setNoteTab(t) {
       ui.noteTab = t;
       document.querySelectorAll('.ntab-btn').forEach(btn => {
@@ -1322,14 +1167,6 @@
           : 'cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-idle';
       });
       renderNotes();
-    }
-
-    function getLatestPastLabel(types) {
-      const matched = db.notes
-        .filter(n => n.kind === 'care' && types.includes(n.careType) && !getDDayInfo(n.date).isFuture)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      if (!matched.length) return '기록 없음';
-      return getDDayInfo(matched[0].date).label;
     }
 
     function renderNotes() {
@@ -1415,7 +1252,7 @@
           <div>
             <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1.5">종류</label>
             <div class="flex flex-wrap gap-1.5">
-              ${careTypes.map((ct, idx) => `
+              ${careTypes.map(ct => `
                 <button type="button" data-ct="${ct}" onclick="selectCareType(this)" class="ct-btn px-3 py-1.5 rounded-full border text-[12px] font-medium ${(n?.careType || '물주기') === ct ? 'chip-active-green' : 'chip-idle'}">${ct}</button>
               `).join('')}
             </div>
@@ -1428,7 +1265,7 @@
           </div>
 
           <div class="card p-3 space-y-2.5">
-            <div class="text-[12px] font-bold text-[#3a302d]">대상 그룹 (복수 선택 가능)</div>
+            <div class="text-[12px] font-bold text-[#3a302d]">대상 장미위치 (복수 선택 가능)</div>
             <div id="modal-group-chips" class="flex flex-wrap gap-1.5"></div>
             <div class="text-[11px] text-[#7a6d68] pt-1">또는 개별 장미 다중 선택</div>
             <div id="modal-rose-checks" class="max-h-32 overflow-y-auto space-y-1"></div>
@@ -1499,7 +1336,6 @@
       renderModalRoseChecks();
     }
 
-    /* 소속 그룹 관리 모달 (장미 들이기/보기 안의 '관리' 버튼에서 호출) */
     function openGroupManagerModal(returnRoseId = '') {
       const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
       const listHtml = customGroups.map(g => {
@@ -1514,12 +1350,12 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">소속 그룹 관리</h3>
+          <h3 class="text-[18px] font-bold text-[#3a302d]">장미위치 관리</h3>
           <button type="button" onclick="openRoseModal('${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
         </div>
 
         <div class="flex gap-2 mb-4">
-          <input id="gm-new-group" placeholder="새 그룹명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+          <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
           <button type="button" onclick="addGroupFromManager('${returnRoseId}')" class="px-4 py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold shrink-0">추가</button>
         </div>
 
@@ -1527,7 +1363,7 @@
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f5e6e8]/60 border border-[#eadfd9]">
             <span class="text-[13px] font-semibold text-[#a6525d]">모든 장미 (기본 · 삭제 불가)</span>
           </div>
-          ${listHtml || '<div class="text-[12px] text-[#7a6d68] text-center py-4">추가된 그룹이 없습니다.</div>'}
+          ${listHtml || '<div class="text-[12px] text-[#7a6d68] text-center py-4">추가된 위치가 없습니다.</div>'}
         </div>
 
         <button type="button" onclick="openRoseModal('${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">완료</button>
@@ -1539,15 +1375,15 @@
       const name = (input?.value || '').trim();
       if (!name) return;
       if (name === '모든 장미' || name === '전체 장미') {
-        showToast('기본 그룹과 같은 이름은 추가할 수 없어요.');
+        showToast('기본 이름과 같은 위치는 추가할 수 없어요.');
         return;
       }
       if (!db.groups.includes(name)) {
         db.groups.push(name);
         saveDB();
-        showToast(`'${name}' 그룹을 추가했어요.`);
+        showToast(`'${name}' 위치를 추가했어요.`);
       } else {
-        showToast('이미 존재하는 그룹이에요.');
+        showToast('이미 존재하는 위치예요.');
       }
       openGroupManagerModal(returnRoseId);
     }
@@ -1558,11 +1394,11 @@
         db.groups = db.groups.filter(x => x !== g);
         db.roses.forEach(r => { if (r.group === g) r.group = ''; });
         saveDB();
-        showToast(`'${g}' 그룹을 삭제했어요.`);
+        showToast(`'${g}' 위치를 삭제했어요.`);
         openGroupManagerModal(returnRoseId);
       };
       if (count > 0) {
-        openConfirmModal(`'${g}' 그룹에 장미 ${count}주가 연결되어 있어요. 연결을 해제하고 삭제할까요?`, doDelete);
+        openConfirmModal(`'${g}' 위치에 장미 ${count}주가 연결되어 있어요. 연결을 해제하고 삭제할까요?`, doDelete);
       } else {
         doDelete();
       }
@@ -1660,9 +1496,6 @@
       showToast('삭제했어요.');
     }
 
-    /* ================================================================
-       사진 자동 압축 업로드
-    ================================================================ */
     function handlePhotoUpload(event, hiddenId, previewId) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -1692,9 +1525,6 @@
       reader.readAsDataURL(file);
     }
 
-    /* ================================================================
-       공유 모달 / 설정 모달 / 사용 설명서 모달
-    ================================================================ */
     function openShareModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
@@ -1806,7 +1636,6 @@
             </svg>
           </button>
 
-          <!-- 영화 엔딩 크레딧 영역 (길게 누르거나 마우스 올리면 일시정지) -->
           <div class="pt-1">
             <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
               <div class="ending-credits-roll py-6 space-y-6">
@@ -1814,9 +1643,7 @@
                   <span class="text-[#dfc4c8] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
                   <span class="font-bold text-[19px] text-[#fff6f2] tracking-[0.08em]">서산망고</span>
                 </div>
-
                 <div class="w-10 h-px bg-[#a36e79]/60"></div>
-
                 <div class="space-y-4">
                   <div class="text-[12px] text-[#dfc4c8] tracking-[0.22em]">도움 주신 분</div>
                   <div class="font-serif-title text-[22px] font-bold text-[#f7c5cc] tracking-[0.12em]">Cafe. With Rose</div>
@@ -1826,9 +1653,7 @@
                     <div>스텝 비바라기</div>
                   </div>
                 </div>
-
                 <div class="w-10 h-px bg-[#a36e79]/60"></div>
-
                 <div class="pt-2 space-y-1.5">
                   <div class="font-serif-title text-[16px] text-[#e8c6cb] tracking-[0.2em]">With.</div>
                   <div class="text-[16px] font-semibold text-[#fff6f2] tracking-[0.06em]">With Rose 회원님들</div>
@@ -1861,19 +1686,17 @@
           <div class="card p-4">
             <p class="font-bold text-[#3a302d] mb-2">▶ 3. 주요 기능 둘러보기</p>
             <ul class="space-y-2 text-[12px] pl-4 list-disc">
-              <li><b>나의 정원:</b> 이름순 / 만난날 / 육종가별 정순·역순(▲/▼) 정렬, 통합 검색, 사진 첨부
-                <div class="text-[11px] text-[#7a6d68] mt-0.5">- 같은 품종을 2주 이상 들일 때는 수량만 선택하면 #1, #2 카드로 자동 분리됩니다.</div>
-              </li>
+              <li><b>나의 정원:</b> 이름순 / 만난날 / 육종가 / 장미위치별 정순·역순(▲/▼) 정렬, 통합 검색, 사진 첨부</li>
               <li><b>장미 별나라:</b> 아쉽게 떠난 장미를 원인 태그와 함께 기록 (복구 및 완전 삭제 가능)</li>
               <li><b>위시리스트:</b> 데려오고 싶은 장미를 날짜별로 메모 → 입고 완료 시 '나의 정원'으로 바로 이동</li>
-              <li><b>가드닝 노트:</b> 물주기·방제 일괄 기록, 삽목/접목/씨앗 일기 → 성공 시 '나의 정원'으로 승격</li>
+              <li><b>가드닝 노트:</b> 물주기·방제 일괄 기록, 삽목/접목/씨앗 일기</li>
             </ul>
           </div>
 
           <div class="card p-4">
             <p class="font-bold text-[#3a302d] mb-2">▶ 4. 꼭 기억해 주세요 (데이터 저장 &amp; 백업)</p>
             <ul class="space-y-1.5 text-[12px] pl-4 list-disc">
-              <li>입력하신 장미 정보는 외부 서버가 아닌 본인 휴대폰 안에만 단독 저장됩니다. (저도 볼 수 없어요!)</li>
+              <li>입력하신 장미 정보는 외부 서버가 아닌 본인 휴대폰 안에만 단독 저장됩니다.</li>
               <li>브라우저 데이터를 지우거나 폰을 바꾸면 기록이 사라지므로, 설정 메뉴의 <b>[JSON 백업]</b> 버튼을 가끔 눌러 파일을 따로 보관해 두시면 안전합니다.</li>
             </ul>
           </div>
@@ -1930,9 +1753,6 @@
       });
     }
 
-    /* ================================================================
-       홈(메인) 전용 워터볼 오르골 눈발 효과
-    ================================================================ */
     const snowState = {
       canvas: null,
       ctx: null,
@@ -2043,14 +1863,9 @@
           } catch (e) {}
         });
         updateSnowVisibility(ui.tab === 'home');
-      } catch (e) {
-        // 눈발 효과 오류가 UI 버튼에 영향을 주지 않도록 무시
-      }
+      } catch (e) {}
     }
 
-    /* ================================================================
-       앱 초기화 (핵심 UI 먼저 실행 → 눈발/종소리는 별도 try/catch)
-    ================================================================ */
     function initHeroImage() {
       const heroImg = document.getElementById('hero-img');
       const heroFallback = document.getElementById('hero-fallback');
@@ -2078,9 +1893,7 @@
       initHeroImage();
       renderAll();
 
-      // 핵심 UI가 모두 뜬 뒤에 눈발 및 오르골 종소리 초기화 (안전 격리)
       try { initSnowEffect(); } catch (e) {}
-      try { initChristmasBell(); } catch (e) {}
     }
 
     if (document.readyState === 'loading') {
