@@ -2102,11 +2102,10 @@
       if (shareBtn) shareBtn.addEventListener('click', openShareModal);
       if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
 
-      // 두 번째 사진처럼 깔끔한 기본 장미 일러스트를 기본으로 표시 (hero.png 사용 시 아래 주석 해제)
-      // initHeroImage();
+      initHeroImage();
       renderAll();
 
-      // try { initSnowEffect(); } catch (e) {}
+      try { initSnowEffect(); } catch (e) {}
     }
 
     if (document.readyState === 'loading') {
