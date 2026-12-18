@@ -1112,18 +1112,88 @@
         return;
       }
 
-      container.innerHTML = db.stars.map(s => `
+      container.innerHTML = db.stars.map(s => {
+        const displayName = s.label || s.name || '무명';
+        return `
         <div class="card p-3.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold text-[14px] text-[#3a302d] truncate">${escapeHtml(s.label || s.name)}</div>
-            <div class="text-[11px] text-[#7a6d68]">${escapeHtml(s.leftDate || '')} · ${escapeHtml(s.reason || '기타')}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="font-bold text-[14px] text-[#3a302d] truncate">${escapeHtml(displayName)}</div>
+              <button type="button" onclick="openStarDetailModal('${s.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49] active:scale-95 transition">보기</button>
+            </div>
+            <div class="text-[11px] text-[#7a6d68] mt-0.5">${escapeHtml(s.leftDate || '')} · ${escapeHtml(s.reason || '기타')}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" onclick="restoreStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold">복구</button>
             <button type="button" onclick="deleteStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] text-[#b94c5b] text-[11px] font-semibold">삭제</button>
           </div>
         </div>
+      `;
+      }).join('');
+    }
+
+    function openStarDetailModal(id) {
+      const s = db.stars.find(x => x.id === id);
+      if (!s) return;
+      const displayName = s.label || s.name || '무명';
+      const ratingStars = s.rating ? '★'.repeat(Number(s.rating)) + ` (${s.rating}점)` : '미기록';
+      const rows = [
+        ['품종명', s.name || '무명'],
+        ['개체 표기', s.label || s.name || '-'],
+        ['영문명', s.engName || '-'],
+        ['육종가', s.breeder || '-'],
+        ['원산지', s.origin || '-'],
+        ['만난날', s.date || '-'],
+        ['떠난날', s.leftDate || '-'],
+        ['원인', s.reason || '기타'],
+        ['장미위치', s.group || '지정 안 함'],
+        ['입수 경로', s.source || '-'],
+        ['향기', s.scent || '표시 안 함'],
+        ['만족도', ratingStars]
+      ];
+      const rowsHtml = rows.map(([k, v]) => `
+        <div class="flex items-start justify-between gap-3 py-2 border-b border-[#eadfd9]/70 last:border-b-0">
+          <span class="text-[12px] text-[#7a6d68] shrink-0">${escapeHtml(k)}</span>
+          <span class="text-[12px] font-semibold text-[#3a302d] text-right break-all">${escapeHtml(v)}</span>
+        </div>
       `).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#3a302d]">떠난 장미 기록</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
+        </div>
+
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
+              ${s.photo
+                ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`
+                : `<span class="text-[30px]">🌹</span>`
+              }
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-[17px] text-[#3a302d] break-words">${escapeHtml(displayName)}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                ${s.leftDate ? `<span class="px-2 py-0.5 rounded-full bg-[#f5e6e8] text-[#a6525d] text-[11px] font-semibold">떠난날 ${escapeHtml(s.leftDate)}</span>` : ''}
+                ${s.reason ? `<span class="px-2 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold">${escapeHtml(s.reason)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1">${rowsHtml}</div>
+
+          <div class="pt-2">
+            <div class="text-[12px] font-semibold text-[#5c4e49] mb-1">메모 / 입수 경로</div>
+            <div class="p-3 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d] whitespace-pre-wrap leading-relaxed">${escapeHtml(s.memo || '저장된 메모가 없습니다.')}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <button type="button" onclick="closeModal(); restoreStar('${s.id}')" class="py-3 rounded-xl bg-[#e6efe7] text-[#4a634e] text-[13px] font-semibold">나의 정원으로 복구</button>
+          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-[#c9727d] text-white text-[13px] font-semibold">닫기</button>
+        </div>
+      `);
     }
 
     function restoreStar(id) {
