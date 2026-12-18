@@ -76,6 +76,43 @@
       from { transform: translateY(28px); opacity: 0.5; }
       to { transform: translateY(0); opacity: 1; }
     }
+    /* 설정 창 전용 크기 확대 및 영화 엔딩 크레딧 스타일 */
+    .modal-sheet-settings {
+      max-width: 520px;
+      min-height: 82dvh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .ending-credits-box {
+      position: relative;
+      height: 270px;
+      overflow: hidden;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #4a232b 0%, #3f1c24 50%, #33161d 100%);
+      border: 1px solid #6b3843;
+      box-shadow: inset 0 10px 24px rgba(34, 12, 18, 0.35), 0 8px 20px rgba(74, 35, 43, 0.16);
+      color: #f9f1ed;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+      cursor: pointer;
+    }
+    .ending-credits-roll {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      animation: creditsRoll 14s linear infinite;
+    }
+    .ending-credits-box:hover .ending-credits-roll,
+    .ending-credits-box:active .ending-credits-roll {
+      animation-play-state: paused;
+    }
+    @keyframes creditsRoll {
+      0% { transform: translateY(270px); }
+      100% { transform: translateY(-100%); }
+    }
     .chip-active-green { background: var(--green); color: #fff; border-color: var(--green); }
     .chip-active-rose { background: var(--rose); color: #fff; border-color: var(--rose); }
     .chip-idle { background: #fff; color: var(--text-sub); border-color: var(--border); }
@@ -537,12 +574,12 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
-    function openModal(html) {
+    function openModal(html, sheetClass = '') {
       const root = document.getElementById('modal-root');
       if (!root) return;
       root.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-          <div class="modal-sheet">${html}</div>
+          <div class="modal-sheet ${sheetClass}">${html}</div>
         </div>
       `;
     }
@@ -1607,12 +1644,12 @@
 
     function openSettingsModal() {
       openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">설정</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
+        <div class="flex items-center justify-between mb-4 shrink-0">
+          <h3 class="text-[20px] font-bold text-[#3a302d]">설정</h3>
+          <button type="button" onclick="closeModal()" class="text-[24px] text-[#7a6d68] leading-none px-1">×</button>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-3.5 flex-1 overflow-y-auto pr-0.5">
           <div class="card p-4 space-y-2.5">
             <div class="text-[14px] font-bold text-[#3a302d]">데이터 관리 (내 폰 단독 저장)</div>
             <p class="text-[12px] text-[#7a6d68] leading-relaxed">
@@ -1639,18 +1676,39 @@
             </svg>
           </button>
 
-          <div class="card p-4 text-[12px] text-[#5c4e49] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[#7a6d68]">크리에이터</span>
-              <span class="font-bold text-[#3a302d]">서산망고</span>
+          <!-- 영화 엔딩 크레딧 영역 (길게 누르거나 마우스 올리면 일시정지) -->
+          <div class="pt-1">
+            <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
+              <div class="ending-credits-roll py-6 space-y-6">
+                <div class="text-[15px] tracking-wide">
+                  <span class="text-[#dfc4c8] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
+                  <span class="font-bold text-[19px] text-[#fff6f2] tracking-[0.08em]">서산망고</span>
+                </div>
+
+                <div class="w-10 h-px bg-[#a36e79]/60"></div>
+
+                <div class="space-y-4">
+                  <div class="text-[12px] text-[#dfc4c8] tracking-[0.22em]">도움 주신 분</div>
+                  <div class="font-serif-title text-[22px] font-bold text-[#f7c5cc] tracking-[0.12em]">Cafe. With Rose</div>
+                  <div class="space-y-2.5 text-[14px] text-[#faf1ec] tracking-wide">
+                    <div>매니저 퀸즈안젤라</div>
+                    <div>스텝 마옵</div>
+                    <div>스텝 비바라기</div>
+                  </div>
+                </div>
+
+                <div class="w-10 h-px bg-[#a36e79]/60"></div>
+
+                <div class="pt-2 space-y-1.5">
+                  <div class="font-serif-title text-[16px] text-[#e8c6cb] tracking-[0.2em]">With.</div>
+                  <div class="text-[16px] font-semibold text-[#fff6f2] tracking-[0.06em]">With Rose 회원님들</div>
+                </div>
+              </div>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[#7a6d68] shrink-0">도움주신 분</span>
-              <span class="font-medium text-[#3a302d] text-right">위드로즈 카페 회원님들 &amp; 베타테스터</span>
-            </div>
+            <p class="text-[11px] text-[#9b8c86] text-center mt-2">화면을 누르고 있으면 잠시 멈춰요</p>
           </div>
         </div>
-      `);
+      `, 'modal-sheet-settings');
     }
 
     function openManualModal() {
