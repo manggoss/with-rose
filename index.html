@@ -196,12 +196,11 @@
           id="hero-img"
           src="./hero.png"
           alt="WITH ROSE"
-          class="hidden w-full h-auto block object-cover relative z-10 cursor-pointer active:scale-[0.985] transition-transform duration-150"
-          title="누르면 크리스마스 오르골 소리가 들려요"
+          class="hidden w-full h-auto block object-cover relative z-10 pointer-events-none"
         />
 
         <!-- 기본 히어로 화면: 깔끔하고 예쁜 클래식 수채화 핑크/코랄 장미 -->
-        <div id="hero-fallback" class="w-full pt-20 pb-7 px-6 flex flex-col items-center justify-between flex-1 cursor-pointer active:scale-[0.985] transition-transform duration-150" title="누르면 크리스마스 오르골 소리가 들려요">
+        <div id="hero-fallback" class="w-full pt-20 pb-7 px-6 flex flex-col items-center justify-between flex-1">
           <!-- 상단 타이틀 -->
           <div class="text-center mt-2">
             <h1 class="font-serif-title text-[42px] sm:text-[46px] font-bold leading-none text-[#a6525d]">
@@ -501,26 +500,21 @@
     }
 
     /* ================================================================
-       가운데 히어로 이미지 클릭/터치 시 크리스마스 오르골 멜로디 (We Wish You a Merry Christmas)
+       첫 터치/클릭 1회 크리스마스 오르골 멜로디 (We Wish You a Merry Christmas)
     ================================================================ */
-    let sharedAudioCtx = null;
-    let isChimePlaying = false;
+    let christmasBellPlayed = false;
 
-    function playChristmasBell() {
-      if (isChimePlaying) return;
-      isChimePlaying = true;
-      showToast('🔔 Merry Christmas!');
+    function playChristmasBellOnce() {
+      if (christmasBellPlayed) return;
+      christmasBellPlayed = true;
+      window.removeEventListener('click', playChristmasBellOnce);
+      window.removeEventListener('touchstart', playChristmasBellOnce);
+      window.removeEventListener('pointerdown', playChristmasBellOnce);
 
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) {
-          isChimePlaying = false;
-          return;
-        }
-        if (!sharedAudioCtx) {
-          sharedAudioCtx = new AudioCtx();
-        }
-        const ctx = sharedAudioCtx;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
 
         const startMelody = () => {
           const now = ctx.currentTime + 0.04;
@@ -571,6 +565,7 @@
           melody.forEach(([freq, startBeat, durBeat]) => {
             const t = now + startBeat * beat;
             const dur = Math.max(0.45, durBeat * beat * 1.45);
+            // 오르골 특유의 맑은 고음역 (+1옥타브)
             const f = freq * 2;
 
             const oscMain = ctx.createOscillator();
@@ -578,6 +573,7 @@
             const gainMain = ctx.createGain();
             const gainOvertone = ctx.createGain();
 
+            // 따뜻한 사인파 + 은은한 삼각파 배음
             oscMain.type = 'sine';
             oscMain.frequency.setValueAtTime(f, t);
 
@@ -603,26 +599,13 @@
             oscMain.stop(t + dur + 0.05);
             oscOvertone.stop(t + dur + 0.05);
           });
-
-          const totalMs = Math.ceil((22.0 + 2.8) * beat * 1000) + 150;
-          setTimeout(() => { isChimePlaying = false; }, totalMs);
         };
 
         if (ctx.state === 'suspended') {
           ctx.resume().then(startMelody).catch(() => startMelody());
         } else {
           startMelody();
-        }
-      } catch (e) {
-        isChimePlaying = false;
-      }
-    }
-
-    function initChristmasBell() {
-      const heroImg = document.getElementById('hero-img');
-      const heroFallback = document.getElementById('hero-fallback');
-      if (heroImg) heroImg.addEventListener('click', playChristmasBell);
-      if (heroFallback) heroFallback.addEventListener('click', playChristmasBell);
+      snowState.particles = Array.from({ length: 50 }, () => createSnowParticle(true));
     }
       } catch (e) {
         // 모바일 브라우저 오디오 정책 오류 무시
