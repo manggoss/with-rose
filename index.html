@@ -413,13 +413,13 @@
         <div id="garden-list" class="space-y-3"></div>
       </div>
 
-      <!-- 2-C. 장미 추가 페이지 -->
+      <!-- 2-C. 장미 추가/수정 페이지 -->
       <div id="garden-view-add" class="hidden">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
             <button
               type="button"
-              onclick="backToGardenHub()"
+              onclick="openGardenSubView('list')"
               class="px-3 py-1.5 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49]"
             >
               ← 뒤로
@@ -590,6 +590,29 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function searchRoseField(keyword) {
+      const nameInput = document.getElementById('rose-name');
+      const roseName = (nameInput?.value || '').trim();
+      if (!roseName) {
+        showToast('먼저 품종명을 입력해 주세요.');
+        nameInput?.focus();
+        return;
+      }
+      const q = encodeURIComponent(`${roseName} 장미 ${keyword}`);
+      window.open(`https://www.google.com/search?q=${q}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function searchWishPhotoById(wishId) {
+      const w = db.wishes.find(x => x.id === wishId);
+      const roseName = (w?.name || '').trim();
+      if (!roseName) {
+        showToast('품종명이 없습니다.');
+        return;
+      }
+      const q = encodeURIComponent(`${roseName} 장미`);
+      window.open(`https://www.google.com/search?tbm=isch&q=${q}`, '_blank', 'noopener,noreferrer');
     }
 
     function defaultDB() {
@@ -898,10 +921,12 @@
                 ${r.group ? `<span class="px-2 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold">${escapeHtml(r.group)}</span>` : ''}
                 <span class="text-[11px] text-[#7a6d68] truncate">${escapeHtml(r.breeder || '미상')} · ${escapeHtml(r.date || '미상')}</span>
               </div>
-              <div class="flex items-center gap-1.5 mt-2">
-                <button type="button" onclick="openGardenSubView('add', '${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49]">보기</button>
-                <button type="button" onclick="openMoveToStarModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#7a6d68]">떠난 장미</button>
-                <button type="button" onclick="deleteRose('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b]">삭제</button>
+              <div class="flex items-center gap-1.5 mt-2.5">
+                <button type="button" onclick="openGardenSubView('add', '${r.id}')" class="flex-1 py-2 rounded-xl bg-[#f5e6e8] border border-[#e3c4c9] text-[12px] font-bold text-[#a6525d] active:scale-[0.98] transition">보기/수정</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openMoveToStarModal('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#7a6d68] active:scale-95 transition">보내기</button>
+                  <button type="button" onclick="deleteRose('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b] active:scale-95 transition">삭제</button>
+                </div>
               </div>
             </div>
           </div>
@@ -933,7 +958,10 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">육종가</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가</label>
+                <button type="button" onclick="searchRoseField('육종가')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">검색</button>
+              </div>
               <input id="rose-breeder" value="${escapeHtml(r?.breeder || '')}" placeholder="예: 프랑스 / 데이비드 오스틴" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
             </div>
             <div>
@@ -954,7 +982,10 @@
               </select>
             </div>
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">향기</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[12px] font-semibold text-[#5c4e49]">향기</label>
+                <button type="button" onclick="searchRoseField('향기')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">검색</button>
+              </div>
               <select id="rose-scent" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
                 <option value="" ${!r?.scent ? 'selected' : ''}>표시 안 함</option>
                 <option value="향기 강함" ${r?.scent === '향기 강함' ? 'selected' : ''}>향기 강함</option>
@@ -995,7 +1026,7 @@
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-2">
-            <button type="button" onclick="backToGardenHub()" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
+            <button type="button" onclick="openGardenSubView('list')" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
             <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold shadow-sm">저장</button>
           </div>
         </form>
@@ -1241,8 +1272,11 @@
       listEl.innerHTML = items.map(w => `
         <div class="card p-3.5">
           <div class="flex items-start gap-3">
-            <div class="w-14 h-14 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
-              ${w.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
+                ${w.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
+              </div>
+              <button type="button" onclick="searchWishPhotoById('${w.id}')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold active:scale-95 transition">사진 검색</button>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
@@ -1254,7 +1288,7 @@
             </div>
           </div>
           <div class="grid grid-cols-4 gap-2 mt-3">
-            <button type="button" onclick="moveWishToGarden('${w.id}')" class="col-span-2 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold">입고 완료</button>
+            <button type="button" onclick="moveWishToGarden('${w.id}')" class="col-span-2 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold">나의 정원으로 이동</button>
             <button type="button" onclick="openWishModal('${w.id}')" class="py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49]">보기</button>
             <button type="button" onclick="deleteWish('${w.id}')" class="py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[12px] font-semibold text-[#b94c5b]">삭제</button>
           </div>
@@ -1349,7 +1383,7 @@
       db.wishes = db.wishes.filter(x => x.id !== id);
       saveDB();
       renderAll();
-      showToast(`${w.name}을(를) 나의 장미로 옮겼어요!`);
+      showToast(`${w.name}을(를) 나의 정원으로 옮겼어요!`);
     }
 
     function deleteWish(id) {
@@ -1900,7 +1934,7 @@
             <ul class="space-y-2 text-[12px] pl-4 list-disc">
               <li><b>나의 정원:</b> 나의 장미 보기 / 장미 추가 / 떠난 장미</li>
               <li><b>나의 장미:</b> 이름순 / 만난날 / 육종가 / 장미위치별 정순·역순(▲/▼) 정렬, 통합 검색, 사진 첨부</li>
-              <li><b>위시리스트:</b> 데려오고 싶은 장미를 날짜별로 메모 → 입고 완료 시 '나의 장미'로 바로 이동</li>
+              <li><b>위시리스트:</b> 데려오고 싶은 장미를 날짜별로 메모 → 나의 정원으로 이동 지원</li>
               <li><b>가드닝 노트:</b> 물주기·방제 일괄 기록, 삽목/접목/씨앗 일기</li>
             </ul>
           </div>
