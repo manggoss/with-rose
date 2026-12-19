@@ -404,8 +404,8 @@
         <div class="grid grid-cols-2 gap-2 mb-2">
           <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
           <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
-          <button type="button" data-sort="breeder" onclick="setGardenSort('breeder')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">육종가 (개수순환)</button>
-          <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치 (개수순환)</button>
+          <button type="button" data-sort="breeder" onclick="setGardenSort('breeder')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">육종가</button>
+          <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
         </div>
 
         <!-- 개수순 순환 상태 & 빠른 점프 칩 바 -->
@@ -646,7 +646,6 @@
       const norm = normalizeToken(trimmed);
       const entries = getAllBreederEntries();
 
-      // 1) 직접 등록된 별칭/키 매칭
       for (const entry of entries) {
         if (entry.key === trimmed) return { key: entry.key, label: entry.label, isUnclassified: false };
         if (normalizeToken(entry.label) === norm) return { key: entry.key, label: entry.label, isUnclassified: false };
@@ -656,7 +655,6 @@
         }
       }
 
-      // 2) 사용자 병합 매핑 확인
       const aliasMap = db.breederAliases || {};
       if (aliasMap[norm]) {
         const targetKey = aliasMap[norm];
@@ -664,7 +662,6 @@
         if (target) return { key: target.key, label: target.label, isUnclassified: false };
       }
 
-      // 3) 미등록 문자열은 미분류 처리 (원본 표기는 유지하되 그룹핑은 미분류)
       return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
     }
 
@@ -944,8 +941,8 @@
       const labels = {
         name: '이름순' + (ui.gardenSort === 'name' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
         date: '만난날' + (ui.gardenSort === 'date' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
-        breeder: ui.gardenSort === 'breeder' ? `육종가 순환 #${ui.breederRotateOffset + 1}` : '육종가 (개수순환)',
-        group: ui.gardenSort === 'group' ? `장미위치 순환 #${ui.groupRotateOffset + 1}` : '장미위치 (개수순환)'
+        breeder: '육종가',
+        group: '장미위치'
       };
       document.querySelectorAll('.sort-btn').forEach(btn => {
         const key = btn.dataset.sort;
@@ -1036,7 +1033,7 @@
           const ia = getInfo(a);
           const ib = getInfo(b);
           if (ia.isUnclassified && ib.isUnclassified) return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
-          if (ia.isUnclassified) return 1; // 미분류는 항상 맨 뒤
+          if (ia.isUnclassified) return 1;
           if (ib.isUnclassified) return -1;
           const ra = rankMap.get(ia.key) ?? 9999;
           const rb = rankMap.get(ib.key) ?? 9999;
@@ -1144,7 +1141,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가 (대표 20선)</label>
+                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가</label>
                 <div class="flex items-center gap-1">
                   <button type="button" onclick="openBreederManagerModal('${r ? r.id : ''}')" class="px-1.5 py-0.5 rounded-md bg-[#f5e6e8] text-[#a6525d] text-[10px] font-semibold active:scale-95 transition">관리</button>
                   <button type="button" onclick="searchRoseField('육종가')" class="px-1.5 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold active:scale-95 transition">검색</button>
@@ -1247,7 +1244,7 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">육종가 관리 (대표 20선 + 추가/병합)</h3>
+          <h3 class="text-[18px] font-bold text-[#3a302d]">육종가 관리 (추가/병합)</h3>
           <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
         </div>
 
@@ -1298,7 +1295,6 @@
       db.breederAliases = db.breederAliases || {};
       db.breederAliases[norm] = target.key;
 
-      // 기존 장미 데이터도 대표 표기로 일괄 정리
       let updatedCount = 0;
       db.roses.forEach(r => {
         if (normalizeToken(r.breeder) === norm || r.breeder === aliasRaw) {
