@@ -6,28 +6,29 @@
   <title>WITH ROSE - by 서산망고</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
-  <meta name="theme-color" content="#c9727d" />
+  <meta name="theme-color" content="#8f2d3b" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-ivory: #fbf6f3;
+      --bg-ivory: #f4f7f5;
       --card-bg: #ffffff;
-      --rose: #c9727d;
-      --rose-soft: #f5e6e8;
-      --rose-dark: #a6525d;
-      --green: #4a634e;
-      --green-soft: #e6efe7;
-      --text-main: #3a302d;
-      --text-sub: #7a6d68;
-      --border: #eadfd9;
+      --rose: #9e2a3b;
+      --rose-soft: #f9e6e9;
+      --rose-dark: #741c29;
+      --green: #1f5c43;
+      --green-soft: #e2efe8;
+      --gold: #b88b3a;
+      --text-main: #1f2e28;
+      --text-sub: #586b62;
+      --border: #d5e2da;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: var(--bg-ivory);
+      background: linear-gradient(180deg, #eef4f0 0%, var(--bg-ivory) 55%, #f7f2ea 100%);
       color: var(--text-main);
       font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       overscroll-behavior-y: contain;
@@ -48,14 +49,14 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 20px;
-      box-shadow: 0 4px 16px rgba(92, 61, 56, 0.04);
+      box-shadow: 0 4px 16px rgba(24, 62, 46, 0.05);
     }
     .hide-scroll::-webkit-scrollbar { display: none; }
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(58, 48, 45, 0.45);
+      background: rgba(16, 36, 28, 0.52);
       backdrop-filter: blur(3px);
       z-index: 1000;
       display: flex;
@@ -71,7 +72,7 @@
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
       padding: 20px 18px 28px;
-      box-shadow: 0 -8px 30px rgba(58, 48, 45, 0.16);
+      box-shadow: 0 -8px 30px rgba(16, 36, 28, 0.2);
       animation: slideUp 0.2s ease-out;
     }
     @keyframes slideUp {
@@ -90,10 +91,10 @@
       height: 270px;
       overflow: hidden;
       border-radius: 22px;
-      background: linear-gradient(180deg, #4a232b 0%, #3f1c24 50%, #33161d 100%);
-      border: 1px solid #6b3843;
-      box-shadow: inset 0 10px 24px rgba(34, 12, 18, 0.35), 0 8px 20px rgba(74, 35, 43, 0.16);
-      color: #f9f1ed;
+      background: linear-gradient(180deg, #1b4332 0%, #143226 52%, #2c151b 100%);
+      border: 1px solid #c9a24d;
+      box-shadow: inset 0 10px 24px rgba(8, 22, 16, 0.45), 0 8px 20px rgba(27, 67, 50, 0.22);
+      color: #f9f6ef;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
       cursor: pointer;
@@ -122,13 +123,14 @@
       bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(58, 48, 45, 0.92);
-      color: #fff;
+      background: rgba(20, 50, 38, 0.94);
+      color: #fdf8ee;
+      border: 1px solid rgba(201, 162, 77, 0.45);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       z-index: 1200;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       white-space: nowrap;
       pointer-events: none;
     }
@@ -149,16 +151,16 @@
   <div id="app" class="app-shell">
     <!-- ==================== 1. 홈(메인) 탭 ==================== -->
     <section id="tab-home" class="px-3.5 pt-3 pb-4">
-      <div class="relative w-full rounded-[26px] overflow-hidden border border-[#eadfd9] shadow-[0_10px_28px_rgba(92,61,56,0.08)] bg-gradient-to-b from-[#fefaf8] via-[#fcf5f2] to-[#f7ebe8] min-h-[390px] flex flex-col justify-between">
+      <div class="relative w-full rounded-[26px] overflow-hidden border border-[#c8dac9] shadow-[0_10px_28px_rgba(25,65,48,0.12)] bg-gradient-to-b from-[#173d2e] via-[#21523e] to-[#f7f2ea] min-h-[390px] flex flex-col justify-between">
         <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
           <a
             href="https://m.cafe.naver.com/theroseempire"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#eadfd9] text-[12px] font-semibold text-[#4a634e] shadow-sm active:scale-95 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fdfaf3]/92 backdrop-blur-md border border-[#d6be87] text-[12px] font-semibold text-[#1f5c43] shadow-sm active:scale-95 transition"
             title="위드로즈 네이버 카페로 이동"
           >
-            <span>🌿</span>
+            <span>🎄</span>
             <span>Cafe 위드로즈 가드닝</span>
             <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -168,7 +170,7 @@
             <button
               type="button"
               id="btn-open-share"
-              class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-[#eadfd9] flex items-center justify-center text-[#5c4e49] shadow-sm active:scale-95 transition"
+              class="w-10 h-10 rounded-full bg-[#fdfaf3]/92 backdrop-blur-md border border-[#d6be87] flex items-center justify-center text-[#1f5c43] shadow-sm active:scale-95 transition"
               aria-label="앱 공유하기"
               title="공유하기"
             >
@@ -179,7 +181,7 @@
             <button
               type="button"
               id="btn-open-settings"
-              class="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-[#eadfd9] flex items-center justify-center text-[#5c4e49] shadow-sm active:scale-95 transition"
+              class="w-10 h-10 rounded-full bg-[#fdfaf3]/92 backdrop-blur-md border border-[#d6be87] flex items-center justify-center text-[#9e2a3b] shadow-sm active:scale-95 transition"
               aria-label="설정 열기"
               title="설정"
             >
@@ -200,113 +202,106 @@
 
         <div id="hero-fallback" class="w-full pt-14 pb-5 px-5 flex flex-col items-center justify-between flex-1">
           <div class="text-center mt-2">
-            <h1 class="font-serif-title text-[38px] sm:text-[42px] font-bold leading-none text-[#a6525d]">
+            <h1 class="font-serif-title text-[38px] sm:text-[42px] font-bold leading-none text-[#f6e4ba] drop-shadow">
               WITH ROSE
             </h1>
-            <p class="text-[11px] font-medium tracking-[0.24em] text-[#9b857e] mt-2 uppercase">
-              Rose Garden Diary
+            <p class="text-[11px] font-medium tracking-[0.24em] text-[#d9eadf] mt-2 uppercase">
+              Winter Rose Garden Diary
             </p>
           </div>
 
           <div class="w-full max-w-[220px] aspect-square flex items-center justify-center my-1 pointer-events-none">
-            <svg viewBox="0 0 300 300" class="w-full h-full" aria-label="클래식 수채화 장미 일러스트">
+            <svg viewBox="0 0 300 300" class="w-full h-full" aria-label="겨울 크리스마스 장미 일러스트">
               <defs>
                 <radialGradient id="bgGlow" cx="50%" cy="48%" r="46%">
-                  <stop offset="0%" stop-color="#f7dce0" stop-opacity="0.7" />
-                  <stop offset="100%" stop-color="#fbf6f3" stop-opacity="0" />
+                  <stop offset="0%" stop-color="#f3d68a" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#173d2e" stop-opacity="0" />
                 </radialGradient>
                 <radialGradient id="petalOuter" cx="45%" cy="40%" r="60%">
-                  <stop offset="0%" stop-color="#f6c5cb" />
-                  <stop offset="100%" stop-color="#df939e" />
+                  <stop offset="0%" stop-color="#df5d6d" />
+                  <stop offset="100%" stop-color="#9e2a3b" />
                 </radialGradient>
                 <radialGradient id="petalMid" cx="40%" cy="35%" r="65%">
-                  <stop offset="0%" stop-color="#fae0e4" />
-                  <stop offset="100%" stop-color="#d77d8a" />
+                  <stop offset="0%" stop-color="#f08290" />
+                  <stop offset="100%" stop-color="#8b2131" />
                 </radialGradient>
                 <radialGradient id="petalCore" cx="45%" cy="40%" r="60%">
-                  <stop offset="0%" stop-color="#e894a0" />
-                  <stop offset="100%" stop-color="#b95665" />
+                  <stop offset="0%" stop-color="#c43b4e" />
+                  <stop offset="100%" stop-color="#691421" />
                 </radialGradient>
                 <linearGradient id="leafLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#a8bfa6" />
-                  <stop offset="100%" stop-color="#6c8b6e" />
+                  <stop offset="0%" stop-color="#5da183" />
+                  <stop offset="100%" stop-color="#1d5940" />
                 </linearGradient>
                 <linearGradient id="leafRight" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#769578" />
-                  <stop offset="100%" stop-color="#b2c8b0" />
+                  <stop offset="0%" stop-color="#1d5940" />
+                  <stop offset="100%" stop-color="#6eb092" />
                 </linearGradient>
               </defs>
               <circle cx="150" cy="145" r="128" fill="url(#bgGlow)" />
-              <circle cx="150" cy="145" r="96" fill="none" stroke="#e6cfd3" stroke-width="1" stroke-dasharray="3 6" opacity="0.8" />
-              <path d="M150 186 C150 218 148 242 146 266" fill="none" stroke="#6f8d72" stroke-width="4.5" stroke-linecap="round" />
-              <path d="M148 214 C126 202 98 202 82 184 C104 176 132 182 148 206 Z" fill="url(#leafLeft)" opacity="0.92" />
-              <path d="M148 214 C126 204 106 196 90 188" fill="none" stroke="#5b785d" stroke-width="1.2" opacity="0.55" stroke-linecap="round" />
-              <path d="M150 202 C174 188 202 186 220 166 C198 158 170 168 152 194 Z" fill="url(#leafRight)" opacity="0.9" />
-              <path d="M150 202 C174 190 194 180 212 170" fill="none" stroke="#5b785d" stroke-width="1.2" opacity="0.55" stroke-linecap="round" />
-              <path d="M148 232 C164 226 178 228 188 216 C174 212 158 218 148 228 Z" fill="#95b093" opacity="0.78" />
-              <path d="M112 156 C90 154 72 138 66 118 C86 120 106 134 118 152 Z" fill="#a2bba0" opacity="0.7" />
-              <path d="M188 148 C210 144 228 128 234 108 C214 112 194 126 184 146 Z" fill="#a2bba0" opacity="0.65" />
-              <g opacity="0.95">
+              <circle cx="150" cy="145" r="96" fill="none" stroke="#e5c67b" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.85" />
+              <path d="M150 186 C150 218 148 242 146 266" fill="none" stroke="#4d9375" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M148 214 C126 202 98 202 82 184 C104 176 132 182 148 206 Z" fill="url(#leafLeft)" opacity="0.95" />
+              <path d="M150 202 C174 188 202 186 220 166 C198 158 170 168 152 194 Z" fill="url(#leafRight)" opacity="0.95" />
+              <g opacity="0.96">
                 <ellipse cx="114" cy="140" rx="40" ry="34" transform="rotate(-22 114 140)" fill="url(#petalOuter)" />
                 <ellipse cx="186" cy="138" rx="40" ry="34" transform="rotate(24 186 138)" fill="url(#petalOuter)" />
-                <ellipse cx="150" cy="108" rx="42" ry="36" fill="#f4bfc7" />
-                <ellipse cx="132" cy="164" rx="38" ry="32" transform="rotate(14 132 164)" fill="#e79da8" />
-                <ellipse cx="168" cy="164" rx="38" ry="32" transform="rotate(-14 168 164)" fill="#e496a2" />
+                <ellipse cx="150" cy="108" rx="42" ry="36" fill="#d94f62" />
+                <ellipse cx="132" cy="164" rx="38" ry="32" transform="rotate(14 132 164)" fill="#b83245" />
+                <ellipse cx="168" cy="164" rx="38" ry="32" transform="rotate(-14 168 164)" fill="#ad2c3f" />
               </g>
               <g>
                 <ellipse cx="128" cy="134" rx="30" ry="26" transform="rotate(-18 128 134)" fill="url(#petalMid)" />
                 <ellipse cx="172" cy="134" rx="30" ry="26" transform="rotate(18 172 134)" fill="url(#petalMid)" />
-                <ellipse cx="150" cy="122" rx="31" ry="25" fill="#f7d3d8" />
-                <ellipse cx="150" cy="152" rx="34" ry="24" fill="#df8895" />
+                <ellipse cx="150" cy="122" rx="31" ry="25" fill="#ea7887" />
+                <ellipse cx="150" cy="152" rx="34" ry="24" fill="#c2394c" />
               </g>
               <circle cx="150" cy="136" r="24" fill="url(#petalCore)" />
-              <path d="M132 136 C132 116 168 116 168 136 C168 156 138 156 138 139 C138 127 161 127 161 139 C161 146 146 146 146 139" fill="none" stroke="#a64b5a" stroke-width="3" stroke-linecap="round" opacity="0.82" />
-              <path d="M126 116 C136 106 154 104 166 110" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
-              <path d="M114 134 C118 124 126 118 136 116" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.45" />
-              <circle cx="102" cy="96" r="3" fill="#e9a9b3" opacity="0.45" />
-              <circle cx="204" cy="94" r="2.2" fill="#e9a9b3" opacity="0.5" />
-              <circle cx="198" cy="192" r="2.5" fill="#9eb89c" opacity="0.45" />
+              <path d="M132 136 C132 116 168 116 168 136 C168 156 138 156 138 139 C138 127 161 127 161 139 C161 146 146 146 146 139" fill="none" stroke="#f6e4ba" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+              <circle cx="102" cy="96" r="3.2" fill="#f3d68a" opacity="0.85" />
+              <circle cx="204" cy="94" r="2.6" fill="#ffffff" opacity="0.85" />
+              <circle cx="198" cy="192" r="2.8" fill="#f3d68a" opacity="0.8" />
             </svg>
           </div>
 
           <div class="w-full text-right pr-1">
-            <span class="text-[13px] font-medium text-[#7a6258] tracking-wide">by 서산망고</span>
+            <span class="text-[13px] font-semibold text-[#3a2824] bg-[#fdfaf3]/85 px-2.5 py-0.5 rounded-full tracking-wide">by 서산망고</span>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-3">
         <button type="button" onclick="switchTab('garden')" class="card p-4 text-left active:scale-[0.98] transition">
-          <div class="text-[12px] text-[#7a6d68] mb-1">나의 정원</div>
+          <div class="text-[12px] text-[#586b62] mb-1">나의 정원</div>
           <div class="flex items-baseline gap-1.5">
-            <span id="home-rose-count" class="text-[24px] font-bold text-[#a6525d]">0</span>
-            <span class="text-[13px] text-[#7a6d68]">주</span>
+            <span id="home-rose-count" class="text-[24px] font-bold text-[#9e2a3b]">0</span>
+            <span class="text-[13px] text-[#586b62]">주</span>
           </div>
-          <div id="home-variety-count" class="text-[11px] text-[#9b8c86] mt-0.5">0종 보유</div>
+          <div id="home-variety-count" class="text-[11px] text-[#73857c] mt-0.5">0종 보유</div>
         </button>
 
         <button type="button" onclick="switchTab('wishlist')" class="card p-4 text-left active:scale-[0.98] transition">
-          <div class="text-[12px] text-[#7a6d68] mb-1">위시리스트</div>
+          <div class="text-[12px] text-[#586b62] mb-1">위시리스트</div>
           <div class="flex items-baseline gap-1.5">
-            <span id="home-wish-count" class="text-[24px] font-bold text-[#4a634e]">0</span>
-            <span class="text-[13px] text-[#7a6d68]">종</span>
+            <span id="home-wish-count" class="text-[24px] font-bold text-[#1f5c43]">0</span>
+            <span class="text-[13px] text-[#586b62]">종</span>
           </div>
-          <div id="home-wish-reserved" class="text-[11px] text-[#9b8c86] mt-0.5">예약 중 0종</div>
+          <div id="home-wish-reserved" class="text-[11px] text-[#73857c] mt-0.5">예약 중 0종</div>
         </button>
 
         <button type="button" onclick="switchTab('note')" class="card p-4 text-left active:scale-[0.98] transition">
-          <div class="text-[12px] text-[#7a6d68] mb-1">가드닝 노트</div>
-          <div id="home-next-schedule" class="text-[14px] font-bold text-[#3a302d] truncate mt-1">없음</div>
-          <div id="home-next-dday" class="text-[11px] text-[#c9727d] mt-0.5">예정 일정 추가</div>
+          <div class="text-[12px] text-[#586b62] mb-1">가드닝 노트</div>
+          <div id="home-next-schedule" class="text-[14px] font-bold text-[#1f2e28] truncate mt-1">없음</div>
+          <div id="home-next-dday" class="text-[11px] text-[#9e2a3b] mt-0.5">예정 일정 추가</div>
         </button>
 
         <button type="button" onclick="openGardenSubView('stars')" class="card p-4 text-left active:scale-[0.98] transition">
-          <div class="text-[12px] text-[#7a6d68] mb-1">떠난 장미</div>
+          <div class="text-[12px] text-[#586b62] mb-1">떠난 장미</div>
           <div class="flex items-baseline gap-1.5">
-            <span id="home-star-count" class="text-[24px] font-bold text-[#7a6d68]">0</span>
-            <span class="text-[13px] text-[#7a6d68]">주</span>
+            <span id="home-star-count" class="text-[24px] font-bold text-[#b88b3a]">0</span>
+            <span class="text-[13px] text-[#586b62]">주</span>
           </div>
-          <div class="text-[11px] text-[#9b8c86] mt-0.5">추억 보관함</div>
+          <div class="text-[11px] text-[#73857c] mt-0.5">추억 보관함</div>
         </button>
       </div>
     </section>
@@ -315,8 +310,8 @@
     <section id="tab-garden" class="hidden px-4 pt-5 pb-6">
       <div id="garden-hub" class="space-y-4">
         <div class="mb-2">
-          <h2 class="text-[24px] font-bold text-[#3a302d]">나의 정원</h2>
-          <p class="text-[12px] text-[#7a6d68]">원하는 메뉴를 선택해 주세요</p>
+          <h2 class="text-[24px] font-bold text-[#1f2e28]">나의 정원</h2>
+          <p class="text-[12px] text-[#586b62]">원하는 메뉴를 선택해 주세요</p>
         </div>
 
         <button
@@ -325,8 +320,8 @@
           class="card w-full p-6 flex items-center justify-between text-left active:scale-[0.98] transition"
         >
           <div>
-            <div class="text-[20px] font-bold text-[#3a302d]">나의 장미 보기</div>
-            <div id="hub-rose-sub" class="text-[13px] text-[#7a6d68] mt-1">0종 · 0주</div>
+            <div class="text-[20px] font-bold text-[#1f2e28]">나의 장미 보기</div>
+            <div id="hub-rose-sub" class="text-[13px] text-[#586b62] mt-1">0종 · 0주</div>
           </div>
           <span class="text-[28px]">🌹</span>
         </button>
@@ -334,13 +329,13 @@
         <button
           type="button"
           onclick="openGardenSubView('add')"
-          class="card w-full p-6 flex items-center justify-between text-left bg-[#c9727d] border-[#c9727d] text-white active:scale-[0.98] transition"
+          class="card w-full p-6 flex items-center justify-between text-left bg-[#9e2a3b] border-[#741c29] text-white active:scale-[0.98] transition"
         >
           <div>
             <div class="text-[20px] font-bold">장미 추가</div>
             <div class="text-[13px] text-white/90 mt-1">새 장미 등록하기</div>
           </div>
-          <span class="text-[28px]">➕</span>
+          <span class="text-[28px]">🎁</span>
         </button>
 
         <button
@@ -349,8 +344,8 @@
           class="card w-full p-6 flex items-center justify-between text-left active:scale-[0.98] transition"
         >
           <div>
-            <div class="text-[20px] font-bold text-[#3a302d]">떠난 장미</div>
-            <div id="hub-star-sub" class="text-[13px] text-[#7a6d68] mt-1">0주 보관 중</div>
+            <div class="text-[20px] font-bold text-[#1f2e28]">떠난 장미</div>
+            <div id="hub-star-sub" class="text-[13px] text-[#586b62] mt-1">0주 보관 중</div>
           </div>
           <span class="text-[28px]">✨</span>
         </button>
@@ -362,26 +357,26 @@
             <button
               type="button"
               onclick="backToGardenHub()"
-              class="px-3 py-1.5 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49] shrink-0"
+              class="px-3 py-1.5 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] shrink-0"
             >
               ← 뒤로
             </button>
             <div class="min-w-0">
-              <h2 class="text-[22px] font-bold text-[#3a302d] truncate">나의 장미</h2>
-              <p id="garden-summary" class="text-[12px] text-[#7a6d68]">0종 · 0주</p>
+              <h2 class="text-[22px] font-bold text-[#1f2e28] truncate">나의 장미</h2>
+              <p id="garden-summary" class="text-[12px] text-[#586b62]">0종 · 0주</p>
             </div>
           </div>
           <button
             type="button"
             onclick="openGardenSubView('add')"
-            class="px-3.5 py-2 rounded-full bg-[#c9727d] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition shrink-0"
+            class="px-3.5 py-2 rounded-full bg-[#9e2a3b] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition shrink-0"
           >
             + 장미 추가
           </button>
         </div>
 
         <div class="relative mb-3">
-          <svg class="w-4 h-4 text-[#9b8c86] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-[#73857c] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
           <input
@@ -389,7 +384,7 @@
             type="text"
             oninput="renderGarden()"
             placeholder="품종명, 영문명, 육종가, 장미위치, 평가 검색"
-            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#eadfd9] text-[13px] focus:outline-none focus:border-[#c9727d]"
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#d5e2da] text-[13px] focus:outline-none focus:border-[#1f5c43]"
           />
         </div>
 
@@ -400,7 +395,7 @@
           <button type="button" data-filter="multi" onclick="setGardenFilter('multi')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">2주 이상 보유</button>
         </div>
 
-        <!-- 2x2 정렬 버튼 (육종가·장미위치는 개수순 순환 지원) -->
+        <!-- 2x2 정렬 버튼 (육종가·장미위치는 미분류 포함 개수순 순환 지원) -->
         <div class="grid grid-cols-2 gap-2 mb-2">
           <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
           <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
@@ -408,11 +403,11 @@
           <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
         </div>
 
-        <!-- 개수순 순환 상태 & 빠른 점프 칩 바 -->
+        <!-- 순환 안내 배너 숨김 처리 (1번 요청 반영) -->
         <div id="rotation-chip-bar" class="hidden mb-3">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span id="rotation-status-text" class="text-[11px] font-semibold text-[#a6525d]"></span>
-            <button type="button" onclick="resetRotationSort()" class="px-2 py-0.5 rounded-md bg-white border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49]">↺ 초기화</button>
+            <span id="rotation-status-text" class="text-[11px] font-semibold text-[#741c29]"></span>
+            <button type="button" onclick="resetRotationSort()" class="px-2 py-0.5 rounded-md bg-white border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43]">↺ 초기화</button>
           </div>
           <div id="rotation-chips" class="flex gap-1.5 overflow-x-auto hide-scroll pb-1"></div>
         </div>
@@ -426,11 +421,11 @@
             <button
               type="button"
               onclick="openGardenSubView('list')"
-              class="px-3 py-1.5 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49]"
+              class="px-3 py-1.5 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43]"
             >
               ← 뒤로
             </button>
-            <h2 id="add-page-title" class="text-[22px] font-bold text-[#3a302d]">장미 추가</h2>
+            <h2 id="add-page-title" class="text-[22px] font-bold text-[#1f2e28]">장미 추가</h2>
           </div>
         </div>
         <div id="garden-add-container" class="card p-4"></div>
@@ -442,13 +437,13 @@
             <button
               type="button"
               onclick="backToGardenHub()"
-              class="px-3 py-1.5 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49]"
+              class="px-3 py-1.5 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43]"
             >
               ← 뒤로
             </button>
             <div>
-              <h2 class="text-[22px] font-bold text-[#3a302d]">떠난 장미</h2>
-              <p id="stars-summary" class="text-[12px] text-[#7a6d68]">0주 보관 중</p>
+              <h2 class="text-[22px] font-bold text-[#1f2e28]">떠난 장미</h2>
+              <p id="stars-summary" class="text-[12px] text-[#586b62]">0주 보관 중</p>
             </div>
           </div>
         </div>
@@ -460,13 +455,13 @@
     <section id="tab-wishlist" class="hidden px-4 pt-5 pb-6">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-[22px] font-bold text-[#3a302d]">위시리스트</h2>
-          <p id="wish-summary" class="text-[12px] text-[#7a6d68]">0종 눈여겨보는 중</p>
+          <h2 class="text-[22px] font-bold text-[#1f2e28]">위시리스트</h2>
+          <p id="wish-summary" class="text-[12px] text-[#586b62]">0종 눈여겨보는 중</p>
         </div>
         <button
           type="button"
           onclick="openWishModal()"
-          class="px-3.5 py-2 rounded-full bg-[#c9727d] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition"
+          class="px-3.5 py-2 rounded-full bg-[#9e2a3b] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition"
         >
           + 장미 찜하기
         </button>
@@ -485,23 +480,23 @@
     <section id="tab-note" class="hidden px-4 pt-5 pb-6">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-[22px] font-bold text-[#3a302d]">가드닝 노트</h2>
-          <p class="text-[12px] text-[#7a6d68]">돌봄 · 삽목 · 접목 · 씨앗 일기</p>
+          <h2 class="text-[22px] font-bold text-[#1f2e28]">가드닝 노트</h2>
+          <p class="text-[12px] text-[#586b62]">돌봄 · 삽목 · 접목 · 씨앗 일기</p>
         </div>
         <button
           type="button"
           onclick="openNoteModal()"
-          class="px-3.5 py-2 rounded-full bg-[#4a634e] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition"
+          class="px-3.5 py-2 rounded-full bg-[#1f5c43] text-white text-[13px] font-semibold shadow-sm active:scale-95 transition"
         >
           + 기록하기
         </button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-white border border-[#eadfd9] mb-3">
-        <button type="button" data-ntab="care" onclick="setNoteTab('care')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#4a634e] text-white">돌봄 일지</button>
-        <button type="button" data-ntab="cutting" onclick="setNoteTab('cutting')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]">삽목 노트</button>
-        <button type="button" data-ntab="grafting" onclick="setNoteTab('grafting')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]">접목 노트</button>
-        <button type="button" data-ntab="seed" onclick="setNoteTab('seed')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]">씨앗 일기</button>
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-white border border-[#d5e2da] mb-3">
+        <button type="button" data-ntab="care" onclick="setNoteTab('care')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#1f5c43] text-white">돌봄 일지</button>
+        <button type="button" data-ntab="cutting" onclick="setNoteTab('cutting')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]">삽목 노트</button>
+        <button type="button" data-ntab="grafting" onclick="setNoteTab('grafting')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]">접목 노트</button>
+        <button type="button" data-ntab="seed" onclick="setNoteTab('seed')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]">씨앗 일기</button>
       </div>
 
       <div id="care-filter-row" class="flex gap-2 overflow-x-auto hide-scroll pb-2 mb-2">
@@ -519,20 +514,20 @@
     </section>
 
     <!-- ==================== 하단 내비게이션 ==================== -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-[#eadfd9] px-2 py-2 grid grid-cols-4 z-[100]">
-      <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-[#f5e6e8] text-[#a6525d]">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#163a2c]/96 backdrop-blur border-t border-[#c9a24d]/60 px-2 py-2 grid grid-cols-4 z-[100]">
+      <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-[#9e2a3b] text-[#fff6e3]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" /></svg>
         <span class="text-[11px] font-semibold">홈</span>
       </button>
-      <button type="button" data-nav="garden" onclick="switchTab('garden')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#7a6d68]">
+      <button type="button" data-nav="garden" onclick="switchTab('garden')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#cfe3d8]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8m0 0c-3 0-5-2-5-5 0-2.5 2-4.5 5-4.5S17 5.5 17 8c0 3-2 5-5 5zm0 0c2 0 4 1.5 4 3m-4-3c-2 0-4 1.5-4 3" /></svg>
         <span class="text-[11px] font-semibold">나의 정원</span>
       </button>
-      <button type="button" data-nav="wishlist" onclick="switchTab('wishlist')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#7a6d68]">
+      <button type="button" data-nav="wishlist" onclick="switchTab('wishlist')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#cfe3d8]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" /></svg>
         <span class="text-[11px] font-semibold">위시리스트</span>
       </button>
-      <button type="button" data-nav="note" onclick="switchTab('note')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#7a6d68]">
+      <button type="button" data-nav="note" onclick="switchTab('note')" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#cfe3d8]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 4h4" /></svg>
         <span class="text-[11px] font-semibold">가드닝 노트</span>
       </button>
@@ -548,7 +543,6 @@
     const DEFAULT_GROUPS = ['실내 화분', '베란다', '정원1구역', '정원2구역', '정원3구역'];
     const UNCLASSIFIED_LABEL = '미분류';
 
-    // 대표 20개 육종사 프리셋 (일본 육종사 세분류 포함)
     const DEFAULT_BREEDERS = [
       { key: 'david_austin', label: '영국 오스틴', aliases: ['오스틴', '영국오스틴', '데이비드오스틴', '영국데이비드오스틴', 'davidaustin'] },
       { key: 'kordes', label: '독일 코르데스', aliases: ['코르데스', '독일코르데스', 'kordes'] },
@@ -577,14 +571,14 @@
 
     const ui = {
       tab: 'home',
-      gardenSubView: 'hub', // 'hub' | 'list' | 'add' | 'stars'
+      gardenSubView: 'hub',
       editingRoseId: null,
       gardenFilter: 'all',
-      gardenSort: 'name', // 'name' | 'date' | 'breeder' | 'group'
+      gardenSort: 'name',
       gardenSortDir: 'asc',
       breederRotateOffset: 0,
       groupRotateOffset: 0,
-      activeRotationFocus: '', // '' | 'breeder:...' | 'group:...'
+      activeRotationFocus: '',
       wishFilter: 'all',
       noteTab: 'care',
       careFilter: '전체',
@@ -611,9 +605,7 @@
       const todayMs = Date.UTC(ty, tm - 1, td);
       const targetMs = Date.UTC(y, m - 1, d);
       const diffDays = Math.round((todayMs - targetMs) / 86400000);
-      if (diffDays < 0) {
-        return { label: `D-${Math.abs(diffDays)}`, diff: diffDays, isFuture: true };
-      }
+      if (diffDays < 0) return { label: `D-${Math.abs(diffDays)}`, diff: diffDays, isFuture: true };
       return { label: `D+${diffDays}`, diff: diffDays, isFuture: false };
     }
 
@@ -723,9 +715,7 @@
 
     function saveDB() {
       memoryFallback = db;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      } catch (e) {}
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -756,11 +746,11 @@
       window.__pendingConfirm = onConfirm;
       openModal(`
         <div class="py-2 text-center">
-          <p class="text-[15px] font-bold text-[#3a302d] mb-2">확인</p>
-          <p class="text-[13px] text-[#5c4e49] leading-relaxed mb-5">${escapeHtml(message)}</p>
+          <p class="text-[15px] font-bold text-[#1f2e28] mb-2">확인</p>
+          <p class="text-[13px] text-[#586b62] leading-relaxed mb-5">${escapeHtml(message)}</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
-            <button type="button" onclick="runPendingConfirm()" class="py-2.5 rounded-xl bg-[#c9727d] text-white text-[13px] font-semibold">확인</button>
+            <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="button" onclick="runPendingConfirm()" class="py-2.5 rounded-xl bg-[#9e2a3b] text-white text-[13px] font-semibold">확인</button>
           </div>
         </div>
       `);
@@ -773,6 +763,15 @@
       if (typeof fn === 'function') fn();
     }
 
+    function setNavActive(tab) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-[#9e2a3b] text-[#fff6e3]'
+          : 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#cfe3d8]';
+      });
+    }
+
     function switchTab(tab) {
       ui.tab = tab;
       if (tab === 'garden') {
@@ -783,15 +782,8 @@
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === tab;
-        btn.className = active
-          ? 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-[#f5e6e8] text-[#a6525d]'
-          : 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#7a6d68]';
-      });
-      if (typeof updateSnowVisibility === 'function') {
-        updateSnowVisibility(tab === 'home');
-      }
+      setNavActive(tab);
+      if (typeof updateSnowVisibility === 'function') updateSnowVisibility(tab === 'home');
       renderAll();
     }
 
@@ -803,15 +795,8 @@
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== 'garden');
       });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === 'garden';
-        btn.className = active
-          ? 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl bg-[#f5e6e8] text-[#a6525d]'
-          : 'nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#7a6d68]';
-      });
-      if (typeof updateSnowVisibility === 'function') {
-        updateSnowVisibility(false);
-      }
+      setNavActive('garden');
+      if (typeof updateSnowVisibility === 'function') updateSnowVisibility(false);
       renderGardenSubView();
       renderAll();
     }
@@ -835,11 +820,8 @@
       addView.classList.toggle('hidden', ui.gardenSubView !== 'add');
       starsView.classList.toggle('hidden', ui.gardenSubView !== 'stars');
 
-      if (ui.gardenSubView === 'add') {
-        renderRoseFormInPage(ui.editingRoseId);
-      } else if (ui.gardenSubView === 'stars') {
-        renderStarsInPage();
-      }
+      if (ui.gardenSubView === 'add') renderRoseFormInPage(ui.editingRoseId);
+      else if (ui.gardenSubView === 'stars') renderStarsInPage();
     }
 
     function renderAll() {
@@ -894,20 +876,12 @@
 
     function setGardenSort(sort) {
       if (sort === 'breeder') {
-        if (ui.gardenSort === 'breeder') {
-          ui.breederRotateOffset += 1;
-        } else {
-          ui.gardenSort = 'breeder';
-          ui.breederRotateOffset = 0;
-        }
+        if (ui.gardenSort === 'breeder') ui.breederRotateOffset += 1;
+        else { ui.gardenSort = 'breeder'; ui.breederRotateOffset = 0; }
         ui.activeRotationFocus = '';
       } else if (sort === 'group') {
-        if (ui.gardenSort === 'group') {
-          ui.groupRotateOffset += 1;
-        } else {
-          ui.gardenSort = 'group';
-          ui.groupRotateOffset = 0;
-        }
+        if (ui.gardenSort === 'group') ui.groupRotateOffset += 1;
+        else { ui.gardenSort = 'group'; ui.groupRotateOffset = 0; }
         ui.activeRotationFocus = '';
       } else if (ui.gardenSort === sort) {
         ui.gardenSortDir = ui.gardenSortDir === 'asc' ? 'desc' : 'asc';
@@ -954,12 +928,12 @@
       });
     }
 
+    // 2번 요청 반영: 미분류(미지정) 항목도 개수순 순환 및 정렬에 포함
     function buildFrequencyOrder(items, getKeyFn, offset = 0) {
       const counts = new Map();
       const labels = new Map();
       for (const r of items) {
         const info = getKeyFn(r);
-        if (info.isUnclassified) continue;
         counts.set(info.key, (counts.get(info.key) || 0) + 1);
         labels.set(info.key, info.label);
       }
@@ -978,8 +952,6 @@
       const hubRoseSub = document.getElementById('hub-rose-sub');
       const hubStarSub = document.getElementById('hub-star-sub');
       const chipBar = document.getElementById('rotation-chip-bar');
-      const statusEl = document.getElementById('rotation-status-text');
-      const chipsEl = document.getElementById('rotation-chips');
       if (!listEl) return;
 
       const varietyCounts = {};
@@ -1027,32 +999,17 @@
         }
 
         const rankMap = new Map(ordered.map((entry, idx) => [entry.key, idx]));
-        const unclassifiedCount = items.filter(r => getInfo(r).isUnclassified).length;
-
         items.sort((a, b) => {
           const ia = getInfo(a);
           const ib = getInfo(b);
-          if (ia.isUnclassified && ib.isUnclassified) return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
-          if (ia.isUnclassified) return 1;
-          if (ib.isUnclassified) return -1;
           const ra = rankMap.get(ia.key) ?? 9999;
           const rb = rankMap.get(ib.key) ?? 9999;
           if (ra !== rb) return ra - rb;
           return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
         });
 
-        if (chipBar && statusEl && chipsEl) {
-          chipBar.classList.remove('hidden');
-          const topLabel = ordered[0] ? `${ordered[0].label} (${ordered[0].count})` : UNCLASSIFIED_LABEL;
-          statusEl.textContent = `${isBreeder ? '육종가' : '장미위치'} 개수순 순환 · 선두: ${topLabel} · ${UNCLASSIFIED_LABEL} ${unclassifiedCount}주 맨 뒤`;
-          chipsEl.innerHTML = ordered.map((entry, i) => `
-            <button
-              type="button"
-              onclick="jumpRotationGroup('${ui.gardenSort}', '${escapeHtml(entry.key)}')"
-              class="shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition ${i === 0 ? 'chip-active-rose' : 'chip-idle'}"
-            >${escapeHtml(entry.label)} ${entry.count}</button>
-          `).join('');
-        }
+        // 1번 요청 반영: 버튼 아래 순환 안내/칩 바는 표시하지 않음
+        if (chipBar) chipBar.classList.add('hidden');
       } else {
         if (chipBar) chipBar.classList.add('hidden');
         items.sort((a, b) => {
@@ -1067,9 +1024,9 @@
       if (!items.length) {
         listEl.innerHTML = `
           <div class="card p-8 text-center">
-            <div class="text-[32px] mb-2">🌹</div>
-            <p class="text-[14px] font-semibold text-[#3a302d]">등록된 장미가 없습니다</p>
-            <p class="text-[12px] text-[#7a6d68] mt-1">[+ 장미 추가] 버튼으로 첫 장미를 기록해 보세요.</p>
+            <div class="text-[32px] mb-2">🎄</div>
+            <p class="text-[14px] font-semibold text-[#1f2e28]">등록된 장미가 없습니다</p>
+            <p class="text-[12px] text-[#586b62] mt-1">[+ 장미 추가] 버튼으로 첫 장미를 기록해 보세요.</p>
           </div>
         `;
         return;
@@ -1080,9 +1037,10 @@
         const stars = '★'.repeat(Number(r.rating || 0));
         const breederInfo = resolveBreeder(r.breeder);
         const breederText = breederInfo.isUnclassified ? (r.breeder ? `${r.breeder} (${UNCLASSIFIED_LABEL})` : UNCLASSIFIED_LABEL) : breederInfo.label;
+        const groupText = (r.group || '').trim() || UNCLASSIFIED_LABEL;
         return `
           <div class="card p-3.5 flex items-center gap-3">
-            <div class="w-16 h-16 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
               ${r.photo
                 ? `<img src="${escapeHtml(r.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`
                 : `<span class="text-[26px]">🌹</span>`
@@ -1090,19 +1048,19 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-start justify-between gap-2">
-                <div class="font-bold text-[15px] text-[#3a302d] truncate">${escapeHtml(displayName)}</div>
-                ${stars ? `<span class="text-[11px] text-[#c9727d] shrink-0">${stars}</span>` : ''}
+                <div class="font-bold text-[15px] text-[#1f2e28] truncate">${escapeHtml(displayName)}</div>
+                ${stars ? `<span class="text-[11px] text-[#b88b3a] shrink-0">${stars}</span>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                ${r.scent ? `<span class="px-2 py-0.5 rounded-full bg-[#f5e6e8] text-[#a6525d] text-[10px] font-semibold">${escapeHtml(r.scent)}</span>` : ''}
-                ${r.group ? `<span class="px-2 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold">${escapeHtml(r.group)}</span>` : ''}
-                <span class="text-[11px] text-[#7a6d68] truncate">${escapeHtml(breederText)} · ${escapeHtml(r.date || '미상')}</span>
+                ${r.scent ? `<span class="px-2 py-0.5 rounded-full bg-[#f9e6e9] text-[#9e2a3b] text-[10px] font-semibold">${escapeHtml(r.scent)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold">${escapeHtml(groupText)}</span>
+                <span class="text-[11px] text-[#586b62] truncate">${escapeHtml(breederText)} · ${escapeHtml(r.date || '미상')}</span>
               </div>
               <div class="flex items-center gap-1.5 mt-2.5">
-                <button type="button" onclick="openGardenSubView('add', '${r.id}')" class="flex-1 py-2 rounded-xl bg-[#f5e6e8] border border-[#e3c4c9] text-[12px] font-bold text-[#a6525d] active:scale-[0.98] transition">보기/수정</button>
+                <button type="button" onclick="openGardenSubView('add', '${r.id}')" class="flex-1 py-2 rounded-xl bg-[#f9e6e9] border border-[#e3b8c0] text-[12px] font-bold text-[#9e2a3b] active:scale-[0.98] transition">보기/수정</button>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="openMoveToStarModal('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#7a6d68] active:scale-95 transition">보내기</button>
-                  <button type="button" onclick="deleteRose('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b] active:scale-95 transition">삭제</button>
+                  <button type="button" onclick="openMoveToStarModal('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43] active:scale-95 transition">보내기</button>
+                  <button type="button" onclick="deleteRose('${r.id}')" class="px-2.5 py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b] active:scale-95 transition">삭제</button>
                 </div>
               </div>
             </div>
@@ -1123,10 +1081,10 @@
       return `
         <form onsubmit="saveRose(event, '${r ? r.id : ''}')" class="space-y-3">
           <div class="flex items-center gap-3">
-            <div id="rose-photo-preview" class="w-16 h-16 rounded-2xl bg-[#f5e6e8] border border-dashed border-[#c9727d] overflow-hidden flex items-center justify-center shrink-0">
+            <div id="rose-photo-preview" class="w-16 h-16 rounded-2xl bg-[#f9e6e9] border border-dashed border-[#9e2a3b] overflow-hidden flex items-center justify-center shrink-0">
               ${r?.photo ? `<img src="${escapeHtml(r.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[24px]">🌹</span>`}
             </div>
-            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49] cursor-pointer">
+            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] cursor-pointer">
               사진 첨부 (선택)
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'rose-photo-data', 'rose-photo-preview')" />
             </label>
@@ -1134,47 +1092,47 @@
           </div>
 
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">품종명 *</label>
-            <input id="rose-name" required value="${escapeHtml(r?.name || '')}" placeholder="예: 르떵데세르 (모르면 무명)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">품종명 *</label>
+            <input id="rose-name" required value="${escapeHtml(r?.name || '')}" placeholder="예: 르떵데세르 (모르면 무명)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가</label>
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">육종가</label>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="openBreederManagerModal('${r ? r.id : ''}')" class="px-1.5 py-0.5 rounded-md bg-[#f5e6e8] text-[#a6525d] text-[10px] font-semibold active:scale-95 transition">관리</button>
-                  <button type="button" onclick="searchRoseField('육종가')" class="px-1.5 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold active:scale-95 transition">검색</button>
+                  <button type="button" onclick="openBreederManagerModal('${r ? r.id : ''}')" class="px-1.5 py-0.5 rounded-md bg-[#f9e6e9] text-[#9e2a3b] text-[10px] font-semibold active:scale-95 transition">관리</button>
+                  <button type="button" onclick="searchRoseField('육종가')" class="px-1.5 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold active:scale-95 transition">검색</button>
                 </div>
               </div>
-              <select id="rose-breeder" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+              <select id="rose-breeder" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
                 <option value="${UNCLASSIFIED_LABEL}" ${currentBreeder.isUnclassified ? 'selected' : ''}>${UNCLASSIFIED_LABEL}</option>
                 ${breederOptions}
               </select>
             </div>
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">만난날</label>
-              <input id="rose-date" type="date" value="${escapeHtml(r?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">만난날</label>
+              <input id="rose-date" type="date" value="${escapeHtml(r?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">장미위치</label>
-                <button type="button" onclick="openGroupManagerModal('${r ? r.id : ''}')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">관리</button>
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">장미위치</label>
+                <button type="button" onclick="openGroupManagerModal('${r ? r.id : ''}')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold active:scale-95 transition">관리</button>
               </div>
-              <select id="rose-group" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+              <select id="rose-group" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
                 <option value="">지정 안 함</option>
                 ${groupOptions}
               </select>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">향기</label>
-                <button type="button" onclick="searchRoseField('향기')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">검색</button>
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">향기</label>
+                <button type="button" onclick="searchRoseField('향기')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold active:scale-95 transition">검색</button>
               </div>
-              <select id="rose-scent" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+              <select id="rose-scent" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
                 <option value="" ${!r?.scent ? 'selected' : ''}>표시 안 함</option>
                 <option value="향기 강함" ${r?.scent === '향기 강함' ? 'selected' : ''}>향기 강함</option>
                 <option value="향기 중간" ${r?.scent === '향기 중간' ? 'selected' : ''}>향기 중간</option>
@@ -1186,8 +1144,8 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">만족도</label>
-              <select id="rose-rating" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">만족도</label>
+              <select id="rose-rating" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
                 <option value="5" ${(r?.rating ?? 5) == 5 ? 'selected' : ''}>★★★★★ (5점)</option>
                 <option value="4" ${r?.rating == 4 ? 'selected' : ''}>★★★★ (4점)</option>
                 <option value="3" ${r?.rating == 3 ? 'selected' : ''}>★★★ (3점)</option>
@@ -1197,25 +1155,25 @@
             </div>
             ${!r ? `
               <div>
-                <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">수량 (2주 이상 자동 분리)</label>
-                <input id="rose-qty" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+                <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">수량 (2주 이상 자동 분리)</label>
+                <input id="rose-qty" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
               </div>
             ` : `
               <div>
-                <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">개체 표기</label>
-                <input id="rose-label" value="${escapeHtml(r?.label || r?.name || '')}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+                <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">개체 표기</label>
+                <input id="rose-label" value="${escapeHtml(r?.label || r?.name || '')}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
               </div>
             `}
           </div>
 
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">메모 / 입수 경로</label>
-            <textarea id="rose-memo" rows="2" placeholder="특징, 수형, 구매처 등" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">${escapeHtml(r?.memo || '')}</textarea>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">메모 / 입수 경로</label>
+            <textarea id="rose-memo" rows="2" placeholder="특징, 수형, 구매처 등" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(r?.memo || '')}</textarea>
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-2">
-            <button type="button" onclick="openGardenSubView('list')" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
-            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold shadow-sm">저장</button>
+            <button type="button" onclick="openGardenSubView('list')" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold shadow-sm">저장</button>
           </div>
         </form>
       `;
@@ -1229,14 +1187,14 @@
         const isCustom = customKeys.has(b.key);
         const count = db.roses.filter(r => resolveBreeder(r.breeder).key === b.key).length;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#eadfd9]">
-            <div class="text-[12px] font-medium text-[#3a302d] truncate">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
+            <div class="text-[12px] font-medium text-[#1f2e28] truncate">
               ${escapeHtml(b.label)}
-              <span class="text-[11px] text-[#7a6d68]">(${count}주)</span>
-              ${!isCustom ? '<span class="ml-1 text-[10px] text-[#4a634e]">기본</span>' : ''}
+              <span class="text-[11px] text-[#586b62]">(${count}주)</span>
+              ${!isCustom ? '<span class="ml-1 text-[10px] text-[#1f5c43]">기본</span>' : ''}
             </div>
             ${isCustom
-              ? `<button type="button" onclick="deleteCustomBreeder('${escapeHtml(b.key)}', '${returnRoseId}')" class="px-2 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b]">삭제</button>`
+              ? `<button type="button" onclick="deleteCustomBreeder('${escapeHtml(b.key)}', '${returnRoseId}')" class="px-2 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>`
               : ''}
           </div>
         `;
@@ -1244,31 +1202,31 @@
 
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">육종가 관리 (추가/병합)</h3>
-          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">육종가 관리 (추가/병합)</h3>
+          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
         </div>
 
         <div class="card p-3 space-y-2 mb-3">
-          <div class="text-[12px] font-bold text-[#3a302d]">새 육종가 추가</div>
+          <div class="text-[12px] font-bold text-[#1f2e28]">새 육종가 추가</div>
           <div class="flex gap-2">
-            <input id="bm-new-label" placeholder="예: 미국 위크스" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[13px]" />
-            <button type="button" onclick="addCustomBreeder('${returnRoseId}')" class="px-3.5 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold shrink-0">추가</button>
+            <input id="bm-new-label" placeholder="예: 미국 위크스" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[13px]" />
+            <button type="button" onclick="addCustomBreeder('${returnRoseId}')" class="px-3.5 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold shrink-0">추가</button>
           </div>
         </div>
 
         <div class="card p-3 space-y-2 mb-3">
-          <div class="text-[12px] font-bold text-[#3a302d]">중복/별칭 합치기</div>
+          <div class="text-[12px] font-bold text-[#1f2e28]">중복/별칭 합치기</div>
           <div class="flex gap-2">
-            <input id="bm-alias-input" placeholder="예: 영국ㅡ오스틴, 데이비드오스틴" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px]" />
-            <select id="bm-target-key" class="px-2.5 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] max-w-[140px]">
+            <input id="bm-alias-input" placeholder="예: 영국ㅡ오스틴, 데이비드오스틴" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px]" />
+            <select id="bm-target-key" class="px-2.5 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] max-w-[140px]">
               ${optionsHtml}
             </select>
           </div>
-          <button type="button" onclick="mergeBreederAlias('${returnRoseId}')" class="w-full py-2 rounded-xl bg-[#c9727d] text-white text-[12px] font-semibold">대표 육종가로 합치기</button>
+          <button type="button" onclick="mergeBreederAlias('${returnRoseId}')" class="w-full py-2 rounded-xl bg-[#9e2a3b] text-white text-[12px] font-semibold">대표 육종가로 합치기</button>
         </div>
 
         <div class="space-y-1.5 mb-3 max-h-48 overflow-y-auto">${listHtml}</div>
-        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">완료</button>
+        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
       `);
     }
 
@@ -1384,11 +1342,11 @@
       if (!r) return;
       openModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">떠난 장미로 보내기</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68]">×</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">떠난 장미로 보내기</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
         </div>
-        <p class="text-[13px] text-[#5c4e49] mb-3"><b>${escapeHtml(r.label || r.name)}</b>의 기억을 떠난 장미에 보관합니다.</p>
-        <select id="star-reason" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px] mb-4">
+        <p class="text-[13px] text-[#586b62] mb-3"><b>${escapeHtml(r.label || r.name)}</b>의 기억을 떠난 장미에 보관합니다.</p>
+        <select id="star-reason" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px] mb-4">
           <option value="과습">원인: 과습</option>
           <option value="건조">원인: 건조</option>
           <option value="병충해">원인: 병충해</option>
@@ -1397,8 +1355,8 @@
           <option value="기타">원인: 기타</option>
         </select>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold">취소</button>
-          <button type="button" onclick="confirmMoveToStar('${r.id}')" class="py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">보관하기</button>
+          <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold">취소</button>
+          <button type="button" onclick="confirmMoveToStar('${r.id}')" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">보관하기</button>
         </div>
       `);
     }
@@ -1422,7 +1380,7 @@
       if (sumEl) sumEl.textContent = `${db.stars.length}주 보관 중`;
 
       if (!db.stars.length) {
-        container.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#7a6d68]">아직 기록된 떠난 장미가 없습니다.</div>`;
+        container.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">아직 기록된 떠난 장미가 없습니다.</div>`;
         return;
       }
 
@@ -1432,14 +1390,14 @@
         <div class="card p-3.5 flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 min-w-0">
-              <div class="font-bold text-[14px] text-[#3a302d] truncate">${escapeHtml(displayName)}</div>
-              <button type="button" onclick="openStarDetailModal('${s.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49] active:scale-95 transition">보기</button>
+              <div class="font-bold text-[14px] text-[#1f2e28] truncate">${escapeHtml(displayName)}</div>
+              <button type="button" onclick="openStarDetailModal('${s.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-[#f4f7f5] border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43] active:scale-95 transition">보기</button>
             </div>
-            <div class="text-[11px] text-[#7a6d68] mt-0.5">${escapeHtml(s.leftDate || '')} · ${escapeHtml(s.reason || '기타')}</div>
+            <div class="text-[11px] text-[#586b62] mt-0.5">${escapeHtml(s.leftDate || '')} · ${escapeHtml(s.reason || '기타')}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" onclick="restoreStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold">복구</button>
-            <button type="button" onclick="deleteStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] text-[#b94c5b] text-[11px] font-semibold">삭제</button>
+            <button type="button" onclick="restoreStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold">복구</button>
+            <button type="button" onclick="deleteStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] text-[#9e2a3b] text-[11px] font-semibold">삭제</button>
           </div>
         </div>
       `;
@@ -1466,39 +1424,39 @@
         ['만족도', ratingStars]
       ];
       const rowsHtml = rows.map(([k, v]) => `
-        <div class="flex items-start justify-between gap-3 py-2 border-b border-[#eadfd9]/70 last:border-b-0">
-          <span class="text-[12px] text-[#7a6d68] shrink-0">${escapeHtml(k)}</span>
-          <span class="text-[12px] font-semibold text-[#3a302d] text-right break-all">${escapeHtml(v)}</span>
+        <div class="flex items-start justify-between gap-3 py-2 border-b border-[#d5e2da]/70 last:border-b-0">
+          <span class="text-[12px] text-[#586b62] shrink-0">${escapeHtml(k)}</span>
+          <span class="text-[12px] font-semibold text-[#1f2e28] text-right break-all">${escapeHtml(v)}</span>
         </div>
       `).join('');
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">떠난 장미 기록</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">떠난 장미 기록</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62] leading-none px-1">×</button>
         </div>
         <div class="card p-4 space-y-3">
           <div class="flex items-center gap-3">
-            <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
+            <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
               ${s.photo ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />` : `<span class="text-[30px]">🌹</span>`}
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-[17px] text-[#3a302d] break-words">${escapeHtml(displayName)}</div>
+              <div class="font-bold text-[17px] text-[#1f2e28] break-words">${escapeHtml(displayName)}</div>
               <div class="flex flex-wrap gap-1.5 mt-1.5">
-                ${s.leftDate ? `<span class="px-2 py-0.5 rounded-full bg-[#f5e6e8] text-[#a6525d] text-[11px] font-semibold">떠난날 ${escapeHtml(s.leftDate)}</span>` : ''}
-                ${s.reason ? `<span class="px-2 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold">${escapeHtml(s.reason)}</span>` : ''}
+                ${s.leftDate ? `<span class="px-2 py-0.5 rounded-full bg-[#f9e6e9] text-[#9e2a3b] text-[11px] font-semibold">떠난날 ${escapeHtml(s.leftDate)}</span>` : ''}
+                ${s.reason ? `<span class="px-2 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold">${escapeHtml(s.reason)}</span>` : ''}
               </div>
             </div>
           </div>
           <div class="pt-1">${rowsHtml}</div>
           <div class="pt-2">
-            <div class="text-[12px] font-semibold text-[#5c4e49] mb-1">메모 / 입수 경로</div>
-            <div class="p-3 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d] whitespace-pre-wrap leading-relaxed">${escapeHtml(s.memo || '저장된 메모가 없습니다.')}</div>
+            <div class="text-[12px] font-semibold text-[#1f2e28] mb-1">메모 / 입수 경로</div>
+            <div class="p-3 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] text-[#1f2e28] whitespace-pre-wrap leading-relaxed">${escapeHtml(s.memo || '저장된 메모가 없습니다.')}</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 mt-4">
-          <button type="button" onclick="closeModal(); restoreStar('${s.id}')" class="py-3 rounded-xl bg-[#e6efe7] text-[#4a634e] text-[13px] font-semibold">나의 정원으로 복구</button>
-          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-[#c9727d] text-white text-[13px] font-semibold">닫기</button>
+          <button type="button" onclick="closeModal(); restoreStar('${s.id}')" class="py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">나의 정원으로 복구</button>
+          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-[#9e2a3b] text-white text-[13px] font-semibold">닫기</button>
         </div>
       `);
     }
@@ -1541,7 +1499,7 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#7a6d68]">데려오고 싶은 장미를 [+ 장미 찜하기]로 메모해 보세요.</div>`;
+        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">데려오고 싶은 장미를 [+ 장미 찜하기]로 메모해 보세요.</div>`;
         return;
       }
 
@@ -1549,24 +1507,24 @@
         <div class="card p-3.5">
           <div class="flex items-start gap-3">
             <div class="flex flex-col items-center gap-1.5 shrink-0">
-              <div class="w-14 h-14 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
+              <div class="w-14 h-14 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
                 ${w.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
               </div>
-              <button type="button" onclick="searchWishPhotoById('${w.id}')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold active:scale-95 transition">사진 검색</button>
+              <button type="button" onclick="searchWishPhotoById('${w.id}')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold active:scale-95 transition">사진 검색</button>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-bold text-[15px] text-[#3a302d] truncate">${escapeHtml(w.name)}</div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${w.status === 'reserved' ? 'bg-[#e6efe7] text-[#4a634e]' : 'bg-[#f5e6e8] text-[#a6525d]'}">${w.status === 'reserved' ? '예약 중' : '찜'}</span>
+                <div class="font-bold text-[15px] text-[#1f2e28] truncate">${escapeHtml(w.name)}</div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${w.status === 'reserved' ? 'bg-[#e2efe8] text-[#1f5c43]' : 'bg-[#f9e6e9] text-[#9e2a3b]'}">${w.status === 'reserved' ? '예약 중' : '찜'}</span>
               </div>
-              <div class="text-[11px] text-[#7a6d68] mt-0.5">${escapeHtml(w.date || '')}</div>
-              ${w.note ? `<div class="text-[12px] text-[#5c4e49] mt-1">${escapeHtml(w.note)}</div>` : ''}
+              <div class="text-[11px] text-[#586b62] mt-0.5">${escapeHtml(w.date || '')}</div>
+              ${w.note ? `<div class="text-[12px] text-[#1f2e28] mt-1">${escapeHtml(w.note)}</div>` : ''}
             </div>
           </div>
           <div class="grid grid-cols-4 gap-2 mt-3">
-            <button type="button" onclick="moveWishToGarden('${w.id}')" class="col-span-2 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold">나의 정원으로 이동</button>
-            <button type="button" onclick="openWishModal('${w.id}')" class="py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49]">보기</button>
-            <button type="button" onclick="deleteWish('${w.id}')" class="py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[12px] font-semibold text-[#b94c5b]">삭제</button>
+            <button type="button" onclick="moveWishToGarden('${w.id}')" class="col-span-2 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold">나의 정원으로 이동</button>
+            <button type="button" onclick="openWishModal('${w.id}')" class="py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] font-semibold text-[#1f2e28]">보기</button>
+            <button type="button" onclick="deleteWish('${w.id}')" class="py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[12px] font-semibold text-[#9e2a3b]">삭제</button>
           </div>
         </div>
       `).join('');
@@ -1576,44 +1534,44 @@
       const w = id ? db.wishes.find(x => x.id === id) : null;
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">${w ? '찜 수정' : '장미 찜하기'}</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68]">×</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">${w ? '찜 수정' : '장미 찜하기'}</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
         </div>
         <form onsubmit="saveWish(event, '${w ? w.id : ''}')" class="space-y-3">
           <div class="flex items-center gap-3">
-            <div id="wish-photo-preview" class="w-14 h-14 rounded-2xl bg-[#f5e6e8] border border-dashed border-[#c9727d] overflow-hidden flex items-center justify-center shrink-0">
+            <div id="wish-photo-preview" class="w-14 h-14 rounded-2xl bg-[#f9e6e9] border border-dashed border-[#9e2a3b] overflow-hidden flex items-center justify-center shrink-0">
               ${w?.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
             </div>
-            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[12px] font-semibold text-[#5c4e49] cursor-pointer">
+            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] cursor-pointer">
               사진 첨부 (선택)
               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'wish-photo-data', 'wish-photo-preview')" />
             </label>
             <input type="hidden" id="wish-photo-data" value="${escapeHtml(w?.photo || '')}" />
           </div>
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">품종명 *</label>
-            <input id="wish-name" required value="${escapeHtml(w?.name || '')}" placeholder="예: 폼포넬라" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">품종명 *</label>
+            <input id="wish-name" required value="${escapeHtml(w?.name || '')}" placeholder="예: 폼포넬라" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">등록 날짜</label>
-              <input id="wish-date" type="date" value="${escapeHtml(w?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">등록 날짜</label>
+              <input id="wish-date" type="date" value="${escapeHtml(w?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
             </div>
             <div>
-              <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">상태</label>
-              <select id="wish-status" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">상태</label>
+              <select id="wish-status" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
                 <option value="wish" ${(w?.status || 'wish') === 'wish' ? 'selected' : ''}>찜</option>
                 <option value="reserved" ${w?.status === 'reserved' ? 'selected' : ''}>예약 중</option>
               </select>
             </div>
           </div>
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">간단한 설명 · 구매처 · 가격</label>
-            <input id="wish-note" value="${escapeHtml(w?.note || '')}" placeholder="예: 꽃집 20,000원" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">간단한 설명 · 구매처 · 가격</label>
+            <input id="wish-note" value="${escapeHtml(w?.note || '')}" placeholder="예: 꽃집 20,000원" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
           </div>
           <div class="grid grid-cols-3 gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
-            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold">저장</button>
+            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold">저장</button>
           </div>
         </form>
       `);
@@ -1673,8 +1631,8 @@
       ui.noteTab = t;
       document.querySelectorAll('.ntab-btn').forEach(btn => {
         btn.className = btn.dataset.ntab === t
-          ? 'ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#4a634e] text-white'
-          : 'ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#7a6d68]';
+          ? 'ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#1f5c43] text-white'
+          : 'ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]';
       });
       const filterRow = document.getElementById('care-filter-row');
       if (filterRow) filterRow.classList.toggle('hidden', t !== 'care');
@@ -1702,7 +1660,7 @@
       items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#7a6d68]">아직 작성된 기록이 없습니다. [+ 기록하기]를 눌러 추가해 보세요.</div>`;
+        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">아직 작성된 기록이 없습니다. [+ 기록하기]를 눌러 추가해 보세요.</div>`;
         return;
       }
 
@@ -1713,16 +1671,16 @@
           <div class="card p-3.5">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold shrink-0">${escapeHtml(badge)}</span>
-                <span class="font-bold text-[14px] text-[#3a302d] truncate">${escapeHtml(n.target || n.title || '모든 장미')}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold shrink-0">${escapeHtml(badge)}</span>
+                <span class="font-bold text-[14px] text-[#1f2e28] truncate">${escapeHtml(n.target || n.title || '모든 장미')}</span>
               </div>
-              <span class="text-[12px] font-semibold shrink-0 ${dinfo.isFuture ? 'text-[#c9727d]' : 'text-[#7a6d68]'}">${escapeHtml(n.date || '')} · ${dinfo.label}</span>
+              <span class="text-[12px] font-semibold shrink-0 ${dinfo.isFuture ? 'text-[#9e2a3b]' : 'text-[#586b62]'}">${escapeHtml(n.date || '')} · ${dinfo.label}</span>
             </div>
-            ${n.detail ? `<p class="text-[12px] text-[#5c4e49] mb-1">${escapeHtml(n.detail)}</p>` : ''}
-            ${n.memo ? `<p class="text-[12px] text-[#7a6d68] mb-2">${escapeHtml(n.memo)}</p>` : ''}
+            ${n.detail ? `<p class="text-[12px] text-[#1f2e28] mb-1">${escapeHtml(n.detail)}</p>` : ''}
+            ${n.memo ? `<p class="text-[12px] text-[#586b62] mb-2">${escapeHtml(n.memo)}</p>` : ''}
             <div class="flex justify-end gap-1.5 mt-2">
-              <button type="button" onclick="openNoteModal('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#fbf6f3] border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49]">보기</button>
-              <button type="button" onclick="deleteNote('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b]">삭제</button>
+              <button type="button" onclick="openNoteModal('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#f4f7f5] border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43]">보기</button>
+              <button type="button" onclick="deleteNote('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
             </div>
           </div>
         `;
@@ -1743,16 +1701,16 @@
       if (kind !== 'care') {
         openModal(`
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-[18px] font-bold text-[#3a302d]">${kind === 'cutting' ? '삽목 노트' : kind === 'grafting' ? '접목 노트' : '씨앗 일기'} ${n ? '수정' : '기록'}</h3>
-            <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68]">×</button>
+            <h3 class="text-[18px] font-bold text-[#1f2e28]">${kind === 'cutting' ? '삽목 노트' : kind === 'grafting' ? '접목 노트' : '씨앗 일기'} ${n ? '수정' : '기록'}</h3>
+            <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
           </div>
           <form onsubmit="saveSimpleNote(event, '${kind}', '${n ? n.id : ''}')" class="space-y-3">
-            <input id="sn-title" required value="${escapeHtml(n?.title || n?.target || '')}" placeholder="품종 / 제목" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
-            <input id="sn-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
-            <textarea id="sn-memo" rows="3" placeholder="관찰 내용, 성공 여부 등" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
+            <input id="sn-title" required value="${escapeHtml(n?.title || n?.target || '')}" placeholder="품종 / 제목" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            <input id="sn-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            <textarea id="sn-memo" rows="3" placeholder="관찰 내용, 성공 여부 등" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
             <div class="grid grid-cols-3 gap-2 pt-1">
-              <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold">취소</button>
-              <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#4a634e] text-white text-[14px] font-semibold">저장</button>
+              <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold">취소</button>
+              <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#1f5c43] text-white text-[14px] font-semibold">저장</button>
             </div>
           </form>
         `);
@@ -1762,16 +1720,16 @@
       const careTypes = ['물주기', '살균제', '살충제', '시비', '전정', '분갈이', '기타'];
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">돌봄 일지 ${n ? '수정' : '기록'}</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68]">×</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">돌봄 일지 ${n ? '수정' : '기록'}</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
         </div>
         <form onsubmit="saveCareNote(event, '${n ? n.id : ''}')" class="space-y-3">
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">날짜 (앞날 선택 시 D- 자동 표기)</label>
-            <input id="care-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">날짜 (앞날 선택 시 D- 자동 표기)</label>
+            <input id="care-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
           </div>
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1.5">종류</label>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1.5">종류</label>
             <div class="flex flex-wrap gap-1.5">
               ${careTypes.map(ct => `
                 <button type="button" data-ct="${ct}" onclick="selectCareType(this)" class="ct-btn px-3 py-1.5 rounded-full border text-[12px] font-medium ${(n?.careType || '물주기') === ct ? 'chip-active-green' : 'chip-idle'}">${ct}</button>
@@ -1780,22 +1738,22 @@
             <input type="hidden" id="care-type-val" value="${escapeHtml(n?.careType || '물주기')}" />
           </div>
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">약제명 · 비료 · 희석 배수 (선택)</label>
-            <input id="care-detail" value="${escapeHtml(n?.detail || '')}" placeholder="예: 살균제 1000배 희석" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">약제명 · 비료 · 희석 배수 (선택)</label>
+            <input id="care-detail" value="${escapeHtml(n?.detail || '')}" placeholder="예: 살균제 1000배 희석" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
           </div>
           <div class="card p-3 space-y-2.5">
-            <div class="text-[12px] font-bold text-[#3a302d]">대상 장미위치 (복수 선택 가능)</div>
+            <div class="text-[12px] font-bold text-[#1f2e28]">대상 장미위치 (복수 선택 가능)</div>
             <div id="modal-group-chips" class="flex flex-wrap gap-1.5"></div>
-            <div class="text-[11px] text-[#7a6d68] pt-1">또는 개별 장미 다중 선택</div>
+            <div class="text-[11px] text-[#586b62] pt-1">또는 개별 장미 다중 선택</div>
             <div id="modal-rose-checks" class="max-h-32 overflow-y-auto space-y-1"></div>
           </div>
           <div>
-            <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">메모</label>
-            <textarea id="care-memo" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">메모</label>
+            <textarea id="care-memo" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
-            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#4a634e] text-white text-[14px] font-semibold">저장</button>
+            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#1f5c43] text-white text-[14px] font-semibold">저장</button>
           </div>
         </form>
       `);
@@ -1835,18 +1793,13 @@
         ui.selectedRoseIdsInModal = db.roses.map(r => r.id);
       } else {
         ui.selectedGroupsInModal = ui.selectedGroupsInModal.filter(x => x !== '모든 장미');
-        if (ui.selectedGroupsInModal.includes(g)) {
-          ui.selectedGroupsInModal = ui.selectedGroupsInModal.filter(x => x !== g);
-        } else {
-          ui.selectedGroupsInModal.push(g);
-        }
+        if (ui.selectedGroupsInModal.includes(g)) ui.selectedGroupsInModal = ui.selectedGroupsInModal.filter(x => x !== g);
+        else ui.selectedGroupsInModal.push(g);
         if (ui.selectedGroupsInModal.length === 0) {
           ui.selectedGroupsInModal = ['모든 장미'];
           ui.selectedRoseIdsInModal = db.roses.map(r => r.id);
         } else {
-          ui.selectedRoseIdsInModal = db.roses
-            .filter(r => ui.selectedGroupsInModal.includes(r.group))
-            .map(r => r.id);
+          ui.selectedRoseIdsInModal = db.roses.filter(r => ui.selectedGroupsInModal.includes(r.group)).map(r => r.id);
         }
       }
       renderModalGroups();
@@ -1858,29 +1811,29 @@
       const listHtml = customGroups.map(g => {
         const count = db.roses.filter(r => r.group === g).length;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#eadfd9]">
-            <div class="text-[13px] font-medium text-[#3a302d] truncate">${escapeHtml(g)} <span class="text-[11px] text-[#7a6d68]">(${count}주)</span></div>
-            <button type="button" onclick="deleteGroupFromManager('${escapeHtml(g)}', '${returnRoseId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b]">삭제</button>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
+            <div class="text-[13px] font-medium text-[#1f2e28] truncate">${escapeHtml(g)} <span class="text-[11px] text-[#586b62]">(${count}주)</span></div>
+            <button type="button" onclick="deleteGroupFromManager('${escapeHtml(g)}', '${returnRoseId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
           </div>
         `;
       }).join('');
 
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">장미위치 관리</h3>
-          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">장미위치 관리</h3>
+          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
         </div>
         <div class="flex gap-2 mb-4">
-          <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
-          <button type="button" onclick="addGroupFromManager('${returnRoseId}')" class="px-4 py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold shrink-0">추가</button>
+          <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          <button type="button" onclick="addGroupFromManager('${returnRoseId}')" class="px-4 py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold shrink-0">추가</button>
         </div>
         <div class="space-y-2 mb-4 max-h-60 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f5e6e8]/60 border border-[#eadfd9]">
-            <span class="text-[13px] font-semibold text-[#a6525d]">모든 장미 (기본 · 삭제 불가)</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f9e6e9] border border-[#e3b8c0]">
+            <span class="text-[13px] font-semibold text-[#9e2a3b]">모든 장미 (기본 · 삭제 불가)</span>
           </div>
-          ${listHtml || '<div class="text-[12px] text-[#7a6d68] text-center py-4">추가된 위치가 없습니다.</div>'}
+          ${listHtml || '<div class="text-[12px] text-[#586b62] text-center py-4">추가된 위치가 없습니다.</div>'}
         </div>
-        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">완료</button>
+        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
       `);
     }
 
@@ -1911,27 +1864,24 @@
         showToast(`'${g}' 위치를 삭제했어요.`);
         openGroupManagerModal(returnRoseId);
       };
-      if (count > 0) {
-        openConfirmModal(`'${g}' 위치에 장미 ${count}주가 연결되어 있어요. 연결을 해제하고 삭제할까요?`, doDelete);
-      } else {
-        doDelete();
-      }
+      if (count > 0) openConfirmModal(`'${g}' 위치에 장미 ${count}주가 연결되어 있어요. 연결을 해제하고 삭제할까요?`, doDelete);
+      else doDelete();
     }
 
     function renderModalRoseChecks() {
       const box = document.getElementById('modal-rose-checks');
       if (!box) return;
       if (!db.roses.length) {
-        box.innerHTML = `<div class="text-[11px] text-[#9b8c86]">등록된 장미가 없습니다.</div>`;
+        box.innerHTML = `<div class="text-[11px] text-[#73857c]">등록된 장미가 없습니다.</div>`;
         return;
       }
       box.innerHTML = db.roses.map(r => {
         const checked = ui.selectedRoseIdsInModal.includes(r.id);
         return `
-          <label class="flex items-center gap-2 text-[12px] text-[#3a302d] py-0.5 cursor-pointer">
+          <label class="flex items-center gap-2 text-[12px] text-[#1f2e28] py-0.5 cursor-pointer">
             <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRoseInModal('${r.id}', this.checked)" />
             <span>${escapeHtml(r.label || r.name)}</span>
-            ${r.group ? `<span class="text-[10px] text-[#7a6d68]">(${escapeHtml(r.group)})</span>` : ''}
+            ${r.group ? `<span class="text-[10px] text-[#586b62]">(${escapeHtml(r.group)})</span>` : ''}
           </label>
         `;
       }).join('');
@@ -2042,24 +1992,24 @@
     function openShareModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">WITH ROSE 공유하기</h3>
-          <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">WITH ROSE 공유하기</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62] leading-none px-1">×</button>
         </div>
         <div class="space-y-3">
           <div class="card p-3.5">
-            <div class="text-[12px] font-semibold text-[#5c4e49] mb-2">접속 주소</div>
+            <div class="text-[12px] font-semibold text-[#1f2e28] mb-2">접속 주소</div>
             <div class="flex items-center gap-2">
-              <input type="text" readonly value="${APP_SHARE_URL}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d]" onclick="this.select()" />
-              <button type="button" onclick="copyShareLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold active:scale-95 transition">링크 복사</button>
+              <input type="text" readonly value="${APP_SHARE_URL}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] text-[#1f2e28]" onclick="this.select()" />
+              <button type="button" onclick="copyShareLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold active:scale-95 transition">링크 복사</button>
             </div>
           </div>
-          <button type="button" onclick="shareApp()" class="w-full py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition">간단 공유하기</button>
-          <div class="p-3.5 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] text-[12px] text-[#5c4e49] leading-relaxed">
-            <p class="font-bold text-[#a6525d] mb-1">💡 설치 꿀팁 (함께 전달해 주세요)</p>
+          <button type="button" onclick="shareApp()" class="w-full py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition">간단 공유하기</button>
+          <div class="p-3.5 rounded-2xl bg-[#e2efe8] border border-[#c8dac9] text-[12px] text-[#1f2e28] leading-relaxed">
+            <p class="font-bold text-[#1f5c43] mb-1">🎄 설치 꿀팁 (함께 전달해 주세요)</p>
             <p>카톡이나 카페 앱 안이 아니라 <b>Chrome(안드로이드) / Safari(아이폰)</b>으로 열어 <b>[홈 화면에 추가]</b>하시면 앱처럼 바로 쓰실 수 있어요!</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal()" class="w-full mt-4 py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">닫기</button>
+        <button type="button" onclick="closeModal()" class="w-full mt-4 py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">닫기</button>
       `);
     }
 
@@ -2084,12 +2034,7 @@
         url: APP_SHARE_URL
       };
       if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+        try { await navigator.share(shareData); return; } catch (err) { if (err && err.name === 'AbortError') return; }
       }
       copyShareLink();
     }
@@ -2097,51 +2042,51 @@
     function openSettingsModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4 shrink-0">
-          <h3 class="text-[20px] font-bold text-[#3a302d]">설정</h3>
-          <button type="button" onclick="closeModal()" class="text-[24px] text-[#7a6d68] leading-none px-1">×</button>
+          <h3 class="text-[20px] font-bold text-[#1f2e28]">설정</h3>
+          <button type="button" onclick="closeModal()" class="text-[24px] text-[#586b62] leading-none px-1">×</button>
         </div>
         <div class="space-y-3.5 flex-1 overflow-y-auto pr-0.5">
           <div class="card p-4 space-y-2.5">
-            <div class="text-[14px] font-bold text-[#3a302d]">데이터 관리 (내 폰 단독 저장)</div>
-            <p class="text-[12px] text-[#7a6d68] leading-relaxed">모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.</p>
+            <div class="text-[14px] font-bold text-[#1f2e28]">데이터 관리 (내 폰 단독 저장)</div>
+            <p class="text-[12px] text-[#586b62] leading-relaxed">모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="exportJSON()" class="py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold active:scale-95 transition">JSON 백업</button>
-              <label class="py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[#3a302d] text-[13px] font-semibold text-center cursor-pointer active:scale-95 transition">
+              <button type="button" onclick="exportJSON()" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold active:scale-95 transition">JSON 백업</button>
+              <label class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[#1f2e28] text-[13px] font-semibold text-center cursor-pointer active:scale-95 transition">
                 JSON 복원
                 <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
               </label>
             </div>
-            <button type="button" onclick="resetAllData()" class="w-full py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[#b94c5b] text-[12px] font-semibold">전체 데이터 초기화</button>
+            <button type="button" onclick="resetAllData()" class="w-full py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[#9e2a3b] text-[12px] font-semibold">전체 데이터 초기화</button>
           </div>
           <button type="button" onclick="openManualModal()" class="card w-full p-4 flex items-center justify-between text-left active:scale-[0.99] transition">
-            <span class="text-[14px] font-bold text-[#4a634e] underline underline-offset-4">📖 사용 설명서 보기</span>
-            <svg class="w-4 h-4 text-[#7a6d68]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            <span class="text-[14px] font-bold text-[#1f5c43] underline underline-offset-4">📖 사용 설명서 보기</span>
+            <svg class="w-4 h-4 text-[#586b62]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
           <div class="pt-1">
             <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
               <div class="ending-credits-roll py-6 space-y-6">
                 <div class="text-[15px] tracking-wide">
-                  <span class="text-[#dfc4c8] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
-                  <span class="font-bold text-[19px] text-[#fff6f2] tracking-[0.08em]">서산망고</span>
+                  <span class="text-[#e5c67b] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
+                  <span class="font-bold text-[19px] text-[#fff8ea] tracking-[0.08em]">서산망고</span>
                 </div>
-                <div class="w-10 h-px bg-[#a36e79]/60"></div>
+                <div class="w-10 h-px bg-[#e5c67b]/60"></div>
                 <div class="space-y-4">
-                  <div class="text-[12px] text-[#dfc4c8] tracking-[0.22em]">도움 주신 분</div>
+                  <div class="text-[12px] text-[#e5c67b] tracking-[0.22em]">도움 주신 분</div>
                   <div class="font-serif-title text-[22px] font-bold text-[#f7c5cc] tracking-[0.12em]">Cafe. With Rose</div>
-                  <div class="space-y-2.5 text-[14px] text-[#faf1ec] tracking-wide">
+                  <div class="space-y-2.5 text-[14px] text-[#faf5ea] tracking-wide">
                     <div>매니저 퀸즈안젤라</div>
                     <div>스텝 마옵</div>
                     <div>스텝 비바라기</div>
                   </div>
                 </div>
-                <div class="w-10 h-px bg-[#a36e79]/60"></div>
+                <div class="w-10 h-px bg-[#e5c67b]/60"></div>
                 <div class="pt-2 space-y-1.5">
-                  <div class="font-serif-title text-[16px] text-[#e8c6cb] tracking-[0.2em]">With.</div>
-                  <div class="text-[16px] font-semibold text-[#fff6f2] tracking-[0.06em]">With Rose 회원님들</div>
+                  <div class="font-serif-title text-[16px] text-[#e5c67b] tracking-[0.2em]">With.</div>
+                  <div class="text-[16px] font-semibold text-[#fff8ea] tracking-[0.06em]">With Rose 회원님들</div>
                 </div>
               </div>
             </div>
-            <p class="text-[11px] text-[#9b8c86] text-center mt-2">화면을 누르고 있으면 잠시 멈춰요</p>
+            <p class="text-[11px] text-[#73857c] text-center mt-2">화면을 누르고 있으면 잠시 멈춰요</p>
           </div>
         </div>
       `, 'modal-sheet-settings');
@@ -2150,27 +2095,27 @@
     function openManualModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[18px] font-bold text-[#3a302d]">📖 사용 설명서</h3>
-          <button type="button" onclick="openSettingsModal()" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 설정</button>
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">📖 사용 설명서</h3>
+          <button type="button" onclick="openSettingsModal()" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 설정</button>
         </div>
-        <div class="space-y-3.5 text-[13px] text-[#4a3f3b] leading-relaxed">
+        <div class="space-y-3.5 text-[13px] text-[#1f2e28] leading-relaxed">
           <div class="card p-4">
-            <p class="font-bold text-[#3a302d] mb-1.5">내 폰에 앱처럼 설치하기 (중요!)</p>
-            <p class="text-[12px] text-[#a6525d] font-semibold mb-2">※ 카톡이나 카페 앱 안에서 바로 쓰지 마시고, 꼭 외부 브라우저로 열어주세요!</p>
+            <p class="font-bold text-[#1f2e28] mb-1.5">내 폰에 앱처럼 설치하기 (중요!)</p>
+            <p class="text-[12px] text-[#9e2a3b] font-semibold mb-2">※ 카톡이나 카페 앱 안에서 바로 쓰지 마시고, 꼭 외부 브라우저로 열어주세요!</p>
             <ul class="space-y-1.5 text-[12px] pl-4 list-disc">
               <li><b>안드로이드:</b> 링크를 Chrome으로 열기 → 우측 상단 ⋮ → [홈 화면에 추가]</li>
               <li><b>아이폰:</b> 링크를 Safari로 열기 → 하단 공유 버튼 → [홈 화면에 추가]</li>
             </ul>
           </div>
           <div class="card p-4">
-            <p class="font-bold text-[#3a302d] mb-2">▶ 주요 기능</p>
+            <p class="font-bold text-[#1f2e28] mb-2">▶ 주요 기능</p>
             <ul class="space-y-2 text-[12px] pl-4 list-disc">
-              <li><b>육종가·장미위치 개수순 순환:</b> 누를 때마다 보유 수가 많은 그룹이 1칸씩 회전하며, 미분류는 항상 맨 뒤로 갑니다.</li>
+              <li><b>육종가·장미위치 개수순 순환:</b> 미분류 항목을 포함한 전체 그룹을 개수순으로 순환 정렬합니다.</li>
               <li><b>육종가 관리:</b> 기본 20개 프리셋 외 새 육종가 추가 및 중복 표기 합치기를 지원합니다.</li>
             </ul>
           </div>
         </div>
-        <button type="button" onclick="openSettingsModal()" class="w-full mt-4 py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">확인</button>
+        <button type="button" onclick="openSettingsModal()" class="w-full mt-4 py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">확인</button>
       `);
     }
 
