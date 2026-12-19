@@ -313,7 +313,6 @@
 
     <!-- ==================== 2. 나의 정원 탭 ==================== -->
     <section id="tab-garden" class="hidden px-4 pt-5 pb-6">
-      <!-- 2-A. 허브 화면 (큰 버튼 3개만 표시) -->
       <div id="garden-hub" class="space-y-4">
         <div class="mb-2">
           <h2 class="text-[24px] font-bold text-[#3a302d]">나의 정원</h2>
@@ -357,7 +356,6 @@
         </button>
       </div>
 
-      <!-- 2-B. 나의 장미 화면 -->
       <div id="garden-view-list" class="hidden">
         <div class="flex items-center justify-between mb-4 gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -402,18 +400,26 @@
           <button type="button" data-filter="multi" onclick="setGardenFilter('multi')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">2주 이상 보유</button>
         </div>
 
-        <!-- 2x2 정렬 버튼 -->
-        <div class="grid grid-cols-2 gap-2 mb-4">
+        <!-- 2x2 정렬 버튼 (육종가·장미위치는 개수순 순환 지원) -->
+        <div class="grid grid-cols-2 gap-2 mb-2">
           <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
           <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
-          <button type="button" data-sort="breeder" onclick="setGardenSort('breeder')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">육종가</button>
-          <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
+          <button type="button" data-sort="breeder" onclick="setGardenSort('breeder')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">육종가 (개수순환)</button>
+          <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치 (개수순환)</button>
+        </div>
+
+        <!-- 개수순 순환 상태 & 빠른 점프 칩 바 -->
+        <div id="rotation-chip-bar" class="hidden mb-3">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="rotation-status-text" class="text-[11px] font-semibold text-[#a6525d]"></span>
+            <button type="button" onclick="resetRotationSort()" class="px-2 py-0.5 rounded-md bg-white border border-[#eadfd9] text-[11px] font-semibold text-[#5c4e49]">↺ 초기화</button>
+          </div>
+          <div id="rotation-chips" class="flex gap-1.5 overflow-x-auto hide-scroll pb-1"></div>
         </div>
 
         <div id="garden-list" class="space-y-3"></div>
       </div>
 
-      <!-- 2-C. 장미 추가/수정 페이지 -->
       <div id="garden-view-add" class="hidden">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
@@ -430,7 +436,6 @@
         <div id="garden-add-container" class="card p-4"></div>
       </div>
 
-      <!-- 2-D. 떠난 장미 페이지 -->
       <div id="garden-view-stars" class="hidden">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
@@ -541,6 +546,32 @@
     const APP_SHARE_URL = 'https://manggoss.github.io/with-rose/';
     const STORAGE_KEY = 'with_rose_pwa_db_v1';
     const DEFAULT_GROUPS = ['실내 화분', '베란다', '정원1구역', '정원2구역', '정원3구역'];
+    const UNCLASSIFIED_LABEL = '미분류';
+
+    // 대표 20개 육종사 프리셋 (일본 육종사 세분류 포함)
+    const DEFAULT_BREEDERS = [
+      { key: 'david_austin', label: '영국 오스틴', aliases: ['오스틴', '영국오스틴', '데이비드오스틴', '영국데이비드오스틴', 'davidaustin'] },
+      { key: 'kordes', label: '독일 코르데스', aliases: ['코르데스', '독일코르데스', 'kordes'] },
+      { key: 'tantau', label: '독일 탄타우', aliases: ['탄타우', '독일탄타우', 'tantau'] },
+      { key: 'delbard', label: '프랑스 델바르', aliases: ['델바르', '들바르', '프랑스델바르', 'delbard'] },
+      { key: 'meilland', label: '프랑스 메이앙', aliases: ['메이앙', '프랑스메이앙', 'meilland'] },
+      { key: 'guillot', label: '프랑스 기요', aliases: ['기요', '프랑스기요', 'guillot'] },
+      { key: 'massad', label: '프랑스 마사드', aliases: ['마사드', '도미니크마사드', '프랑스마사드', 'massad'] },
+      { key: 'orard', label: '프랑스 오라드', aliases: ['오라드', '프랑스오라드', 'orard'] },
+      { key: 'dor', label: '프랑스 도팽', aliases: ['도팽', '로제리도팽', '프랑스도팽'] },
+      { key: 'lens', label: '벨기에 렌즈', aliases: ['렌즈', '벨기에렌즈', 'lens'] },
+      { key: 'tianlang', label: '중국 텐랑', aliases: ['텐랑', '천랑', '티앤랑', '중국텐랑', 'tianlang'] },
+      { key: 'rosa_orientis', label: '일본 로사 오리엔티스', aliases: ['로사오리엔티스', '기무라', '기무라타쿠노리', '일본로사오리엔티스'] },
+      { key: 'kawamoto', label: '일본 가와모토', aliases: ['가와모토', '일본가와모토', 'kawamoto'] },
+      { key: 'keiji', label: '일본 로즈팜 케이지', aliases: ['케이지', '로즈팜케이지', '쿠니에다케이지', '와바라', 'keiji'] },
+      { key: 'rose_for_you', label: '일본 로사 오스피카', aliases: ['로사오스피카', '이마이', '이마이키요시'] },
+      { key: 'keisei', label: '일본 게이세이', aliases: ['게이세이', '일본게이세이', 'keisei'] },
+      { key: 'japan_other', label: '일본 기타', aliases: ['일본기타', '일본개인', '일본원예종'] },
+      { key: 'schreurs', label: '네덜란드 슈뢰르스', aliases: ['슈뢰르스', '네덜란드슈뢰르스', 'schreurs'] },
+      { key: 'interplant', label: '네덜란드 인트로', aliases: ['인트로', '인터플랜트', '네덜란드인트로'] },
+      { key: 'poulsen', label: '덴마크 포울센', aliases: ['포울센', '덴마크포울센', 'poulsen'] }
+    ];
+
     let memoryFallback = null;
     let toastTimer = null;
 
@@ -549,8 +580,11 @@
       gardenSubView: 'hub', // 'hub' | 'list' | 'add' | 'stars'
       editingRoseId: null,
       gardenFilter: 'all',
-      gardenSort: 'name',
+      gardenSort: 'name', // 'name' | 'date' | 'breeder' | 'group'
       gardenSortDir: 'asc',
+      breederRotateOffset: 0,
+      groupRotateOffset: 0,
+      activeRotationFocus: '', // '' | 'breeder:...' | 'group:...'
       wishFilter: 'all',
       noteTab: 'care',
       careFilter: '전체',
@@ -592,6 +626,48 @@
         .replace(/'/g, '&#39;');
     }
 
+    function normalizeToken(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\sㅡ\-·/(),.]+/g, '')
+        .replace(/^(영국|독일|일본|프랑스|벨기에|중국|네덜란드|덴마크|미국)/, '');
+    }
+
+    function getAllBreederEntries() {
+      const custom = Array.isArray(db.customBreeders) ? db.customBreeders : [];
+      return [...DEFAULT_BREEDERS, ...custom];
+    }
+
+    function resolveBreeder(rawValue) {
+      const trimmed = String(rawValue || '').trim();
+      if (!trimmed || trimmed === UNCLASSIFIED_LABEL || trimmed === '미상') {
+        return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
+      }
+      const norm = normalizeToken(trimmed);
+      const entries = getAllBreederEntries();
+
+      // 1) 직접 등록된 별칭/키 매칭
+      for (const entry of entries) {
+        if (entry.key === trimmed) return { key: entry.key, label: entry.label, isUnclassified: false };
+        if (normalizeToken(entry.label) === norm) return { key: entry.key, label: entry.label, isUnclassified: false };
+        const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+        if (aliases.some(a => normalizeToken(a) === norm)) {
+          return { key: entry.key, label: entry.label, isUnclassified: false };
+        }
+      }
+
+      // 2) 사용자 병합 매핑 확인
+      const aliasMap = db.breederAliases || {};
+      if (aliasMap[norm]) {
+        const targetKey = aliasMap[norm];
+        const target = entries.find(e => e.key === targetKey);
+        if (target) return { key: target.key, label: target.label, isUnclassified: false };
+      }
+
+      // 3) 미등록 문자열은 미분류 처리 (원본 표기는 유지하되 그룹핑은 미분류)
+      return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
+    }
+
     function searchRoseField(keyword) {
       const nameInput = document.getElementById('rose-name');
       const roseName = (nameInput?.value || '').trim();
@@ -621,7 +697,9 @@
         stars: [],
         wishes: [],
         notes: [],
-        groups: [...DEFAULT_GROUPS]
+        groups: [...DEFAULT_GROUPS],
+        customBreeders: [],
+        breederAliases: {}
       };
     }
 
@@ -635,7 +713,9 @@
           stars: Array.isArray(parsed.stars) ? parsed.stars : [],
           wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
           notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-          groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS]
+          groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS],
+          customBreeders: Array.isArray(parsed.customBreeders) ? parsed.customBreeders : [],
+          breederAliases: parsed.breederAliases && typeof parsed.breederAliases === 'object' ? parsed.breederAliases : {}
         };
       } catch (e) {
         return memoryFallback || defaultDB();
@@ -816,27 +896,83 @@
     }
 
     function setGardenSort(sort) {
-      if (ui.gardenSort === sort) {
+      if (sort === 'breeder') {
+        if (ui.gardenSort === 'breeder') {
+          ui.breederRotateOffset += 1;
+        } else {
+          ui.gardenSort = 'breeder';
+          ui.breederRotateOffset = 0;
+        }
+        ui.activeRotationFocus = '';
+      } else if (sort === 'group') {
+        if (ui.gardenSort === 'group') {
+          ui.groupRotateOffset += 1;
+        } else {
+          ui.gardenSort = 'group';
+          ui.groupRotateOffset = 0;
+        }
+        ui.activeRotationFocus = '';
+      } else if (ui.gardenSort === sort) {
         ui.gardenSortDir = ui.gardenSortDir === 'asc' ? 'desc' : 'asc';
+        ui.activeRotationFocus = '';
       } else {
         ui.gardenSort = sort;
         ui.gardenSortDir = sort === 'date' ? 'desc' : 'asc';
+        ui.activeRotationFocus = '';
       }
       renderGardenSortButtons();
       renderGarden();
     }
 
+    function resetRotationSort() {
+      ui.breederRotateOffset = 0;
+      ui.groupRotateOffset = 0;
+      ui.activeRotationFocus = '';
+      ui.gardenSort = 'name';
+      ui.gardenSortDir = 'asc';
+      renderGardenSortButtons();
+      renderGarden();
+    }
+
+    function jumpRotationGroup(type, key) {
+      ui.gardenSort = type;
+      ui.activeRotationFocus = `${type}:${key}`;
+      renderGarden();
+    }
+
     function renderGardenSortButtons() {
-      const labels = { name: '이름순', date: '만난날', breeder: '육종가', group: '장미위치' };
+      const labels = {
+        name: '이름순' + (ui.gardenSort === 'name' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
+        date: '만난날' + (ui.gardenSort === 'date' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
+        breeder: ui.gardenSort === 'breeder' ? `육종가 순환 #${ui.breederRotateOffset + 1}` : '육종가 (개수순환)',
+        group: ui.gardenSort === 'group' ? `장미위치 순환 #${ui.groupRotateOffset + 1}` : '장미위치 (개수순환)'
+      };
       document.querySelectorAll('.sort-btn').forEach(btn => {
         const key = btn.dataset.sort;
         const active = key === ui.gardenSort;
-        const arrow = active ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : '';
-        btn.textContent = labels[key] + arrow;
+        btn.textContent = labels[key];
         btn.className = active
           ? 'sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose'
           : 'sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle';
       });
+    }
+
+    function buildFrequencyOrder(items, getKeyFn, offset = 0) {
+      const counts = new Map();
+      const labels = new Map();
+      for (const r of items) {
+        const info = getKeyFn(r);
+        if (info.isUnclassified) continue;
+        counts.set(info.key, (counts.get(info.key) || 0) + 1);
+        labels.set(info.key, info.label);
+      }
+      const ranked = Array.from(counts.entries())
+        .map(([key, count]) => ({ key, label: labels.get(key) || key, count }))
+        .sort((a, b) => (b.count - a.count) || a.label.localeCompare(b.label, 'ko'));
+
+      if (!ranked.length) return [];
+      const shift = ((offset % ranked.length) + ranked.length) % ranked.length;
+      return [...ranked.slice(shift), ...ranked.slice(0, shift)];
     }
 
     function renderGarden() {
@@ -844,6 +980,9 @@
       const sumEl = document.getElementById('garden-summary');
       const hubRoseSub = document.getElementById('hub-rose-sub');
       const hubStarSub = document.getElementById('hub-star-sub');
+      const chipBar = document.getElementById('rotation-chip-bar');
+      const statusEl = document.getElementById('rotation-status-text');
+      const chipsEl = document.getElementById('rotation-chips');
       if (!listEl) return;
 
       const varietyCounts = {};
@@ -865,28 +1004,67 @@
           if ((varietyCounts[key] || 0) < 2) return false;
         }
         if (!q) return true;
-        const hay = [r.name, r.engName, r.breeder, r.origin, r.group, r.source, r.memo, r.scent]
+        const resolved = resolveBreeder(r.breeder);
+        const hay = [r.name, r.engName, r.breeder, resolved.label, r.origin, r.group, r.source, r.memo, r.scent]
           .filter(Boolean).join(' ').toLowerCase();
         return hay.includes(q);
       });
 
-      items.sort((a, b) => {
-        if (ui.gardenSort === 'group') {
-          const ga = (a.group || '').trim();
-          const gb = (b.group || '').trim();
-          if (!ga && !gb) return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
-          if (!ga) return 1;
-          if (!gb) return -1;
-          const cmp = ga.localeCompare(gb, 'ko');
-          if (cmp !== 0) return ui.gardenSortDir === 'asc' ? cmp : -cmp;
-          return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+      if (ui.gardenSort === 'breeder' || ui.gardenSort === 'group') {
+        const isBreeder = ui.gardenSort === 'breeder';
+        const getInfo = isBreeder
+          ? (r) => resolveBreeder(r.breeder)
+          : (r) => {
+              const g = String(r.group || '').trim();
+              if (!g || g === UNCLASSIFIED_LABEL) return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
+              return { key: g, label: g, isUnclassified: false };
+            };
+
+        const offset = isBreeder ? ui.breederRotateOffset : ui.groupRotateOffset;
+        let ordered = buildFrequencyOrder(items, getInfo, offset);
+
+        if (ui.activeRotationFocus && ui.activeRotationFocus.startsWith(ui.gardenSort + ':')) {
+          const focusKey = ui.activeRotationFocus.slice(ui.gardenSort.length + 1);
+          const idx = ordered.findIndex(x => x.key === focusKey);
+          if (idx > 0) ordered = [...ordered.slice(idx), ...ordered.slice(0, idx)];
         }
-        let cmp = 0;
-        if (ui.gardenSort === 'date') cmp = (a.date || '').localeCompare(b.date || '');
-        else if (ui.gardenSort === 'breeder') cmp = (a.breeder || 'ㅎ').localeCompare(b.breeder || 'ㅎ', 'ko');
-        else cmp = (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
-        return ui.gardenSortDir === 'asc' ? cmp : -cmp;
-      });
+
+        const rankMap = new Map(ordered.map((entry, idx) => [entry.key, idx]));
+        const unclassifiedCount = items.filter(r => getInfo(r).isUnclassified).length;
+
+        items.sort((a, b) => {
+          const ia = getInfo(a);
+          const ib = getInfo(b);
+          if (ia.isUnclassified && ib.isUnclassified) return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+          if (ia.isUnclassified) return 1; // 미분류는 항상 맨 뒤
+          if (ib.isUnclassified) return -1;
+          const ra = rankMap.get(ia.key) ?? 9999;
+          const rb = rankMap.get(ib.key) ?? 9999;
+          if (ra !== rb) return ra - rb;
+          return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+        });
+
+        if (chipBar && statusEl && chipsEl) {
+          chipBar.classList.remove('hidden');
+          const topLabel = ordered[0] ? `${ordered[0].label} (${ordered[0].count})` : UNCLASSIFIED_LABEL;
+          statusEl.textContent = `${isBreeder ? '육종가' : '장미위치'} 개수순 순환 · 선두: ${topLabel} · ${UNCLASSIFIED_LABEL} ${unclassifiedCount}주 맨 뒤`;
+          chipsEl.innerHTML = ordered.map((entry, i) => `
+            <button
+              type="button"
+              onclick="jumpRotationGroup('${ui.gardenSort}', '${escapeHtml(entry.key)}')"
+              class="shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition ${i === 0 ? 'chip-active-rose' : 'chip-idle'}"
+            >${escapeHtml(entry.label)} ${entry.count}</button>
+          `).join('');
+        }
+      } else {
+        if (chipBar) chipBar.classList.add('hidden');
+        items.sort((a, b) => {
+          let cmp = 0;
+          if (ui.gardenSort === 'date') cmp = (a.date || '').localeCompare(b.date || '');
+          else cmp = (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
+          return ui.gardenSortDir === 'asc' ? cmp : -cmp;
+        });
+      }
       renderGardenSortButtons();
 
       if (!items.length) {
@@ -903,6 +1081,8 @@
       listEl.innerHTML = items.map(r => {
         const displayName = r.label || r.name || '무명';
         const stars = '★'.repeat(Number(r.rating || 0));
+        const breederInfo = resolveBreeder(r.breeder);
+        const breederText = breederInfo.isUnclassified ? (r.breeder ? `${r.breeder} (${UNCLASSIFIED_LABEL})` : UNCLASSIFIED_LABEL) : breederInfo.label;
         return `
           <div class="card p-3.5 flex items-center gap-3">
             <div class="w-16 h-16 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
@@ -919,7 +1099,7 @@
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 ${r.scent ? `<span class="px-2 py-0.5 rounded-full bg-[#f5e6e8] text-[#a6525d] text-[10px] font-semibold">${escapeHtml(r.scent)}</span>` : ''}
                 ${r.group ? `<span class="px-2 py-0.5 rounded-full bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold">${escapeHtml(r.group)}</span>` : ''}
-                <span class="text-[11px] text-[#7a6d68] truncate">${escapeHtml(r.breeder || '미상')} · ${escapeHtml(r.date || '미상')}</span>
+                <span class="text-[11px] text-[#7a6d68] truncate">${escapeHtml(breederText)} · ${escapeHtml(r.date || '미상')}</span>
               </div>
               <div class="flex items-center gap-1.5 mt-2.5">
                 <button type="button" onclick="openGardenSubView('add', '${r.id}')" class="flex-1 py-2 rounded-xl bg-[#f5e6e8] border border-[#e3c4c9] text-[12px] font-bold text-[#a6525d] active:scale-[0.98] transition">보기/수정</button>
@@ -938,6 +1118,11 @@
       const groupOptions = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미').map(g =>
         `<option value="${escapeHtml(g)}" ${(r?.group === g) ? 'selected' : ''}>${escapeHtml(g)}</option>`
       ).join('');
+      const currentBreeder = resolveBreeder(r?.breeder);
+      const breederOptions = getAllBreederEntries().map(b =>
+        `<option value="${escapeHtml(b.label)}" ${(!currentBreeder.isUnclassified && currentBreeder.key === b.key) ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+      ).join('');
+
       return `
         <form onsubmit="saveRose(event, '${r ? r.id : ''}')" class="space-y-3">
           <div class="flex items-center gap-3">
@@ -959,10 +1144,16 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가</label>
-                <button type="button" onclick="searchRoseField('육종가')" class="px-2 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[11px] font-semibold active:scale-95 transition">검색</button>
+                <label class="block text-[12px] font-semibold text-[#5c4e49]">육종가 (대표 20선)</label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openBreederManagerModal('${r ? r.id : ''}')" class="px-1.5 py-0.5 rounded-md bg-[#f5e6e8] text-[#a6525d] text-[10px] font-semibold active:scale-95 transition">관리</button>
+                  <button type="button" onclick="searchRoseField('육종가')" class="px-1.5 py-0.5 rounded-md bg-[#e6efe7] text-[#4a634e] text-[10px] font-semibold active:scale-95 transition">검색</button>
+                </div>
               </div>
-              <input id="rose-breeder" value="${escapeHtml(r?.breeder || '')}" placeholder="예: 프랑스 / 데이비드 오스틴" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
+              <select id="rose-breeder" class="w-full px-3 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">
+                <option value="${UNCLASSIFIED_LABEL}" ${currentBreeder.isUnclassified ? 'selected' : ''}>${UNCLASSIFIED_LABEL}</option>
+                ${breederOptions}
+              </select>
             </div>
             <div>
               <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">만난날</label>
@@ -1033,6 +1224,100 @@
       `;
     }
 
+    function openBreederManagerModal(returnRoseId = '') {
+      const entries = getAllBreederEntries();
+      const customKeys = new Set((db.customBreeders || []).map(b => b.key));
+      const optionsHtml = entries.map(b => `<option value="${escapeHtml(b.key)}">${escapeHtml(b.label)}</option>`).join('');
+      const listHtml = entries.map(b => {
+        const isCustom = customKeys.has(b.key);
+        const count = db.roses.filter(r => resolveBreeder(r.breeder).key === b.key).length;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#eadfd9]">
+            <div class="text-[12px] font-medium text-[#3a302d] truncate">
+              ${escapeHtml(b.label)}
+              <span class="text-[11px] text-[#7a6d68]">(${count}주)</span>
+              ${!isCustom ? '<span class="ml-1 text-[10px] text-[#4a634e]">기본</span>' : ''}
+            </div>
+            ${isCustom
+              ? `<button type="button" onclick="deleteCustomBreeder('${escapeHtml(b.key)}', '${returnRoseId}')" class="px-2 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#b94c5b]">삭제</button>`
+              : ''}
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[18px] font-bold text-[#3a302d]">육종가 관리 (대표 20선 + 추가/병합)</h3>
+          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
+        </div>
+
+        <div class="card p-3 space-y-2 mb-3">
+          <div class="text-[12px] font-bold text-[#3a302d]">새 육종가 추가</div>
+          <div class="flex gap-2">
+            <input id="bm-new-label" placeholder="예: 미국 위크스" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[13px]" />
+            <button type="button" onclick="addCustomBreeder('${returnRoseId}')" class="px-3.5 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold shrink-0">추가</button>
+          </div>
+        </div>
+
+        <div class="card p-3 space-y-2 mb-3">
+          <div class="text-[12px] font-bold text-[#3a302d]">중복/별칭 합치기</div>
+          <div class="flex gap-2">
+            <input id="bm-alias-input" placeholder="예: 영국ㅡ오스틴, 데이비드오스틴" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px]" />
+            <select id="bm-target-key" class="px-2.5 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] max-w-[140px]">
+              ${optionsHtml}
+            </select>
+          </div>
+          <button type="button" onclick="mergeBreederAlias('${returnRoseId}')" class="w-full py-2 rounded-xl bg-[#c9727d] text-white text-[12px] font-semibold">대표 육종가로 합치기</button>
+        </div>
+
+        <div class="space-y-1.5 mb-3 max-h-48 overflow-y-auto">${listHtml}</div>
+        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">완료</button>
+      `);
+    }
+
+    function addCustomBreeder(returnRoseId) {
+      const label = (document.getElementById('bm-new-label')?.value || '').trim();
+      if (!label) return;
+      const key = 'custom_' + normalizeToken(label) + '_' + Date.now().toString(36).slice(-4);
+      db.customBreeders = db.customBreeders || [];
+      db.customBreeders.push({ key, label, aliases: [label, normalizeToken(label)] });
+      saveDB();
+      showToast(`'${label}' 육종가를 추가했어요.`);
+      openBreederManagerModal(returnRoseId);
+    }
+
+    function mergeBreederAlias(returnRoseId) {
+      const aliasRaw = (document.getElementById('bm-alias-input')?.value || '').trim();
+      const targetKey = document.getElementById('bm-target-key')?.value;
+      const target = getAllBreederEntries().find(b => b.key === targetKey);
+      if (!aliasRaw || !target) {
+        showToast('합칠 이름과 대표 육종가를 선택해 주세요.');
+        return;
+      }
+      const norm = normalizeToken(aliasRaw);
+      db.breederAliases = db.breederAliases || {};
+      db.breederAliases[norm] = target.key;
+
+      // 기존 장미 데이터도 대표 표기로 일괄 정리
+      let updatedCount = 0;
+      db.roses.forEach(r => {
+        if (normalizeToken(r.breeder) === norm || r.breeder === aliasRaw) {
+          r.breeder = target.label;
+          updatedCount += 1;
+        }
+      });
+      saveDB();
+      showToast(`'${aliasRaw}' → '${target.label}'로 합쳤어요. (${updatedCount}주 반영)`);
+      openBreederManagerModal(returnRoseId);
+    }
+
+    function deleteCustomBreeder(key, returnRoseId) {
+      db.customBreeders = (db.customBreeders || []).filter(b => b.key !== key);
+      saveDB();
+      showToast('사용자 육종가를 삭제했어요.');
+      openBreederManagerModal(returnRoseId);
+    }
+
     function renderRoseFormInPage(editId = null) {
       const container = document.getElementById('garden-add-container');
       const titleEl = document.getElementById('add-page-title');
@@ -1046,9 +1331,11 @@
       e.preventDefault();
       const name = document.getElementById('rose-name').value.trim();
       if (!name) return;
+      const breederRaw = document.getElementById('rose-breeder').value.trim();
+      const breederResolved = resolveBreeder(breederRaw);
       const base = {
         name,
-        breeder: document.getElementById('rose-breeder').value.trim(),
+        breeder: breederResolved.isUnclassified ? UNCLASSIFIED_LABEL : breederResolved.label,
         date: document.getElementById('rose-date').value || todayStr(),
         group: document.getElementById('rose-group').value,
         scent: document.getElementById('rose-scent').value,
@@ -1194,14 +1481,10 @@
           <h3 class="text-[18px] font-bold text-[#3a302d]">떠난 장미 기록</h3>
           <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
         </div>
-
         <div class="card p-4 space-y-3">
           <div class="flex items-center gap-3">
             <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] overflow-hidden flex items-center justify-center">
-              ${s.photo
-                ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`
-                : `<span class="text-[30px]">🌹</span>`
-              }
+              ${s.photo ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />` : `<span class="text-[30px]">🌹</span>`}
             </div>
             <div class="min-w-0">
               <div class="font-bold text-[17px] text-[#3a302d] break-words">${escapeHtml(displayName)}</div>
@@ -1211,15 +1494,12 @@
               </div>
             </div>
           </div>
-
           <div class="pt-1">${rowsHtml}</div>
-
           <div class="pt-2">
             <div class="text-[12px] font-semibold text-[#5c4e49] mb-1">메모 / 입수 경로</div>
             <div class="p-3 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d] whitespace-pre-wrap leading-relaxed">${escapeHtml(s.memo || '저장된 메모가 없습니다.')}</div>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-2 mt-4">
           <button type="button" onclick="closeModal(); restoreStar('${s.id}')" class="py-3 rounded-xl bg-[#e6efe7] text-[#4a634e] text-[13px] font-semibold">나의 정원으로 복구</button>
           <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-[#c9727d] text-white text-[13px] font-semibold">닫기</button>
@@ -1376,7 +1656,7 @@
         memo: w.note || '',
         photo: w.photo || '',
         rating: 5,
-        breeder: '',
+        breeder: UNCLASSIFIED_LABEL,
         scent: '',
         group: ''
       });
@@ -1494,7 +1774,6 @@
             <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">날짜 (앞날 선택 시 D- 자동 표기)</label>
             <input id="care-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
           </div>
-
           <div>
             <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1.5">종류</label>
             <div class="flex flex-wrap gap-1.5">
@@ -1504,24 +1783,20 @@
             </div>
             <input type="hidden" id="care-type-val" value="${escapeHtml(n?.careType || '물주기')}" />
           </div>
-
           <div>
             <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">약제명 · 비료 · 희석 배수 (선택)</label>
             <input id="care-detail" value="${escapeHtml(n?.detail || '')}" placeholder="예: 살균제 1000배 희석" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
           </div>
-
           <div class="card p-3 space-y-2.5">
             <div class="text-[12px] font-bold text-[#3a302d]">대상 장미위치 (복수 선택 가능)</div>
             <div id="modal-group-chips" class="flex flex-wrap gap-1.5"></div>
             <div class="text-[11px] text-[#7a6d68] pt-1">또는 개별 장미 다중 선택</div>
             <div id="modal-rose-checks" class="max-h-32 overflow-y-auto space-y-1"></div>
           </div>
-
           <div>
             <label class="block text-[12px] font-semibold text-[#5c4e49] mb-1">메모</label>
             <textarea id="care-memo" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#eadfd9] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
           </div>
-
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">취소</button>
             <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#4a634e] text-white text-[14px] font-semibold">저장</button>
@@ -1599,19 +1874,16 @@
           <h3 class="text-[18px] font-bold text-[#3a302d]">장미위치 관리</h3>
           <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 돌아가기</button>
         </div>
-
         <div class="flex gap-2 mb-4">
           <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[13px]" />
           <button type="button" onclick="addGroupFromManager('${returnRoseId}')" class="px-4 py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold shrink-0">추가</button>
         </div>
-
         <div class="space-y-2 mb-4 max-h-60 overflow-y-auto">
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f5e6e8]/60 border border-[#eadfd9]">
             <span class="text-[13px] font-semibold text-[#a6525d]">모든 장미 (기본 · 삭제 불가)</span>
           </div>
           ${listHtml || '<div class="text-[12px] text-[#7a6d68] text-center py-4">추가된 위치가 없습니다.</div>'}
         </div>
-
         <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">완료</button>
       `);
     }
@@ -1777,42 +2049,20 @@
           <h3 class="text-[18px] font-bold text-[#3a302d]">WITH ROSE 공유하기</h3>
           <button type="button" onclick="closeModal()" class="text-[22px] text-[#7a6d68] leading-none px-1">×</button>
         </div>
-
         <div class="space-y-3">
           <div class="card p-3.5">
             <div class="text-[12px] font-semibold text-[#5c4e49] mb-2">접속 주소</div>
             <div class="flex items-center gap-2">
-              <input
-                type="text"
-                readonly
-                value="${APP_SHARE_URL}"
-                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d]"
-                onclick="this.select()"
-              />
-              <button
-                type="button"
-                onclick="copyShareLink()"
-                class="shrink-0 px-3.5 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold active:scale-95 transition"
-              >
-                링크 복사
-              </button>
+              <input type="text" readonly value="${APP_SHARE_URL}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#fbf6f3] border border-[#eadfd9] text-[12px] text-[#3a302d]" onclick="this.select()" />
+              <button type="button" onclick="copyShareLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#4a634e] text-white text-[12px] font-semibold active:scale-95 transition">링크 복사</button>
             </div>
           </div>
-
-          <button
-            type="button"
-            onclick="shareApp()"
-            class="w-full py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition"
-          >
-            간단 공유하기
-          </button>
-
+          <button type="button" onclick="shareApp()" class="w-full py-3 rounded-xl bg-[#c9727d] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition">간단 공유하기</button>
           <div class="p-3.5 rounded-2xl bg-[#f5e6e8]/70 border border-[#eadfd9] text-[12px] text-[#5c4e49] leading-relaxed">
             <p class="font-bold text-[#a6525d] mb-1">💡 설치 꿀팁 (함께 전달해 주세요)</p>
             <p>카톡이나 카페 앱 안이 아니라 <b>Chrome(안드로이드) / Safari(아이폰)</b>으로 열어 <b>[홈 화면에 추가]</b>하시면 앱처럼 바로 쓰실 수 있어요!</p>
           </div>
         </div>
-
         <button type="button" onclick="closeModal()" class="w-full mt-4 py-3 rounded-xl bg-white border border-[#eadfd9] text-[13px] font-semibold text-[#5c4e49]">닫기</button>
       `);
     }
@@ -1854,13 +2104,10 @@
           <h3 class="text-[20px] font-bold text-[#3a302d]">설정</h3>
           <button type="button" onclick="closeModal()" class="text-[24px] text-[#7a6d68] leading-none px-1">×</button>
         </div>
-
         <div class="space-y-3.5 flex-1 overflow-y-auto pr-0.5">
           <div class="card p-4 space-y-2.5">
             <div class="text-[14px] font-bold text-[#3a302d]">데이터 관리 (내 폰 단독 저장)</div>
-            <p class="text-[12px] text-[#7a6d68] leading-relaxed">
-              모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.
-            </p>
+            <p class="text-[12px] text-[#7a6d68] leading-relaxed">모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button type="button" onclick="exportJSON()" class="py-2.5 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold active:scale-95 transition">JSON 백업</button>
               <label class="py-2.5 rounded-xl bg-white border border-[#eadfd9] text-[#3a302d] text-[13px] font-semibold text-center cursor-pointer active:scale-95 transition">
@@ -1870,18 +2117,10 @@
             </div>
             <button type="button" onclick="resetAllData()" class="w-full py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[#b94c5b] text-[12px] font-semibold">전체 데이터 초기화</button>
           </div>
-
-          <button
-            type="button"
-            onclick="openManualModal()"
-            class="card w-full p-4 flex items-center justify-between text-left active:scale-[0.99] transition"
-          >
+          <button type="button" onclick="openManualModal()" class="card w-full p-4 flex items-center justify-between text-left active:scale-[0.99] transition">
             <span class="text-[14px] font-bold text-[#4a634e] underline underline-offset-4">📖 사용 설명서 보기</span>
-            <svg class="w-4 h-4 text-[#7a6d68]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <svg class="w-4 h-4 text-[#7a6d68]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
-
           <div class="pt-1">
             <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
               <div class="ending-credits-roll py-6 space-y-6">
@@ -1918,36 +2157,23 @@
           <h3 class="text-[18px] font-bold text-[#3a302d]">📖 사용 설명서</h3>
           <button type="button" onclick="openSettingsModal()" class="text-[13px] font-semibold text-[#7a6d68] px-2.5 py-1 rounded-lg bg-white border border-[#eadfd9]">← 설정</button>
         </div>
-
         <div class="space-y-3.5 text-[13px] text-[#4a3f3b] leading-relaxed">
           <div class="card p-4">
             <p class="font-bold text-[#3a302d] mb-1.5">내 폰에 앱처럼 설치하기 (중요!)</p>
             <p class="text-[12px] text-[#a6525d] font-semibold mb-2">※ 카톡이나 카페 앱 안에서 바로 쓰지 마시고, 꼭 외부 브라우저로 열어주세요!</p>
             <ul class="space-y-1.5 text-[12px] pl-4 list-disc">
-              <li><b>안드로이드:</b> 링크를 Chrome으로 열기 → 우측 상단 ⋮ → [홈 화면에 추가] (또는 앱 설치)</li>
-              <li><b>아이폰:</b> 링크를 Safari로 열기 → 하단 공유 버튼(네모+화살표) → [홈 화면에 추가]</li>
+              <li><b>안드로이드:</b> 링크를 Chrome으로 열기 → 우측 상단 ⋮ → [홈 화면에 추가]</li>
+              <li><b>아이폰:</b> 링크를 Safari로 열기 → 하단 공유 버튼 → [홈 화면에 추가]</li>
             </ul>
           </div>
-
           <div class="card p-4">
-            <p class="font-bold text-[#3a302d] mb-2">▶ 3. 주요 기능 둘러보기</p>
+            <p class="font-bold text-[#3a302d] mb-2">▶ 주요 기능</p>
             <ul class="space-y-2 text-[12px] pl-4 list-disc">
-              <li><b>나의 정원:</b> 나의 장미 보기 / 장미 추가 / 떠난 장미</li>
-              <li><b>나의 장미:</b> 이름순 / 만난날 / 육종가 / 장미위치별 정순·역순(▲/▼) 정렬, 통합 검색, 사진 첨부</li>
-              <li><b>위시리스트:</b> 데려오고 싶은 장미를 날짜별로 메모 → 나의 정원으로 이동 지원</li>
-              <li><b>가드닝 노트:</b> 물주기·방제 일괄 기록, 삽목/접목/씨앗 일기</li>
-            </ul>
-          </div>
-
-          <div class="card p-4">
-            <p class="font-bold text-[#3a302d] mb-2">▶ 4. 꼭 기억해 주세요 (데이터 저장 &amp; 백업)</p>
-            <ul class="space-y-1.5 text-[12px] pl-4 list-disc">
-              <li>입력하신 장미 정보는 외부 서버가 아닌 본인 휴대폰 안에만 단독 저장됩니다.</li>
-              <li>브라우저 데이터를 지우거나 폰을 바꾸면 기록이 사라지므로, 설정 메뉴의 <b>[JSON 백업]</b> 버튼을 가끔 눌러 파일을 따로 보관해 두시면 안전합니다.</li>
+              <li><b>육종가·장미위치 개수순 순환:</b> 누를 때마다 보유 수가 많은 그룹이 1칸씩 회전하며, 미분류는 항상 맨 뒤로 갑니다.</li>
+              <li><b>육종가 관리:</b> 기본 20개 프리셋 외 새 육종가 추가 및 중복 표기 합치기를 지원합니다.</li>
             </ul>
           </div>
         </div>
-
         <button type="button" onclick="openSettingsModal()" class="w-full mt-4 py-3 rounded-xl bg-[#4a634e] text-white text-[13px] font-semibold">확인</button>
       `);
     }
@@ -1976,7 +2202,9 @@
             stars: parsed.stars || [],
             wishes: parsed.wishes || [],
             notes: parsed.notes || [],
-            groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS]
+            groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS],
+            customBreeders: Array.isArray(parsed.customBreeders) ? parsed.customBreeders : [],
+            breederAliases: parsed.breederAliases && typeof parsed.breederAliases === 'object' ? parsed.breederAliases : {}
           };
           saveDB();
           renderAll();
@@ -1999,16 +2227,7 @@
       });
     }
 
-    const snowState = {
-      canvas: null,
-      ctx: null,
-      particles: [],
-      rafId: null,
-      active: true,
-      width: 0,
-      height: 0
-    };
-
+    const snowState = { canvas: null, ctx: null, particles: [], rafId: null, active: true, width: 0, height: 0 };
     function createSnowParticle(randomY = true) {
       const isSparkle = Math.random() < 0.25;
       return {
@@ -2023,7 +2242,6 @@
         sparkle: isSparkle
       };
     }
-
     function resizeSnowCanvas() {
       if (!snowState.canvas) return;
       snowState.width = window.innerWidth;
@@ -2032,42 +2250,26 @@
       snowState.canvas.height = snowState.height;
       snowState.canvas.style.width = '100vw';
       snowState.canvas.style.height = '100vh';
-      if (!snowState.particles.length) {
-        snowState.particles = Array.from({ length: 55 }, () => createSnowParticle(true));
-      }
+      if (!snowState.particles.length) snowState.particles = Array.from({ length: 55 }, () => createSnowParticle(true));
     }
-
     function drawSnowFrame() {
-      if (!snowState.active || !snowState.ctx) {
-        snowState.rafId = null;
-        return;
-      }
+      if (!snowState.active || !snowState.ctx) { snowState.rafId = null; return; }
       const ctx = snowState.ctx;
       ctx.clearRect(0, 0, snowState.width, snowState.height);
-
       for (let i = 0; i < snowState.particles.length; i++) {
         const p = snowState.particles[i];
-        p.phase += p.swaySpeed;
-        p.y += p.speedY;
-        p.x += Math.sin(p.phase) * p.swayAmp;
-
-        if (p.y > snowState.height + 14) {
-          snowState.particles[i] = createSnowParticle(false);
-          continue;
-        }
+        p.phase += p.swaySpeed; p.y += p.speedY; p.x += Math.sin(p.phase) * p.swayAmp;
+        if (p.y > snowState.height + 14) { snowState.particles[i] = createSnowParticle(false); continue; }
         if (p.x < -14) p.x = snowState.width + 12;
         if (p.x > snowState.width + 14) p.x = -12;
-
         ctx.beginPath();
         if (p.sparkle) {
           const alpha = Math.max(0.45, p.opacity * (0.7 + 0.3 * Math.sin(p.phase * 2.5)));
           ctx.fillStyle = `rgba(235, 195, 120, ${alpha.toFixed(2)})`;
-          ctx.shadowColor = 'rgba(212, 175, 140, 0.7)';
-          ctx.shadowBlur = 10;
+          ctx.shadowColor = 'rgba(212, 175, 140, 0.7)'; ctx.shadowBlur = 10;
         } else {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-          ctx.shadowColor = 'rgba(212, 175, 140, 0.6)';
-          ctx.shadowBlur = 8;
+          ctx.shadowColor = 'rgba(212, 175, 140, 0.6)'; ctx.shadowBlur = 8;
         }
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -2075,78 +2277,47 @@
       ctx.shadowBlur = 0;
       snowState.rafId = window.requestAnimationFrame(drawSnowFrame);
     }
-
     function updateSnowVisibility(show) {
       snowState.active = Boolean(show);
       if (!snowState.canvas) return;
       if (snowState.active) {
-        snowState.canvas.classList.remove('hidden');
-        resizeSnowCanvas();
-        if (!snowState.rafId) {
-          snowState.rafId = window.requestAnimationFrame(drawSnowFrame);
-        }
+        snowState.canvas.classList.remove('hidden'); resizeSnowCanvas();
+        if (!snowState.rafId) snowState.rafId = window.requestAnimationFrame(drawSnowFrame);
       } else {
-        if (snowState.ctx) {
-          snowState.ctx.clearRect(0, 0, snowState.width, snowState.height);
-        }
+        if (snowState.ctx) snowState.ctx.clearRect(0, 0, snowState.width, snowState.height);
         snowState.canvas.classList.add('hidden');
-        if (snowState.rafId) {
-          window.cancelAnimationFrame(snowState.rafId);
-          snowState.rafId = null;
-        }
+        if (snowState.rafId) { window.cancelAnimationFrame(snowState.rafId); snowState.rafId = null; }
       }
     }
-
     function initSnowEffect() {
       try {
         snowState.canvas = document.getElementById('snow-canvas');
         if (!snowState.canvas) return;
         snowState.ctx = snowState.canvas.getContext('2d');
         resizeSnowCanvas();
-        window.addEventListener('resize', () => {
-          try {
-            if (snowState.active) resizeSnowCanvas();
-          } catch (e) {}
-        });
+        window.addEventListener('resize', () => { try { if (snowState.active) resizeSnowCanvas(); } catch (e) {} });
         updateSnowVisibility(ui.tab === 'home');
       } catch (e) {}
     }
-
     function initHeroImage() {
       const heroImg = document.getElementById('hero-img');
       const heroFallback = document.getElementById('hero-fallback');
       if (!heroImg || !heroFallback) return;
-      heroImg.addEventListener('load', () => {
-        heroImg.classList.remove('hidden');
-        heroFallback.classList.add('hidden');
-      });
-      heroImg.addEventListener('error', () => {
-        heroImg.classList.add('hidden');
-        heroFallback.classList.remove('hidden');
-      });
-      if (heroImg.complete && heroImg.naturalWidth > 0) {
-        heroImg.classList.remove('hidden');
-        heroFallback.classList.add('hidden');
-      }
+      heroImg.addEventListener('load', () => { heroImg.classList.remove('hidden'); heroFallback.classList.add('hidden'); });
+      heroImg.addEventListener('error', () => { heroImg.classList.add('hidden'); heroFallback.classList.remove('hidden'); });
+      if (heroImg.complete && heroImg.naturalWidth > 0) { heroImg.classList.remove('hidden'); heroFallback.classList.add('hidden'); }
     }
-
     function initApp() {
       const shareBtn = document.getElementById('btn-open-share');
       const settingsBtn = document.getElementById('btn-open-settings');
       if (shareBtn) shareBtn.addEventListener('click', openShareModal);
       if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
-
       initHeroImage();
       renderAll();
-
       try { initSnowEffect(); } catch (e) {}
     }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
   </script>
 </body>
 </html>
