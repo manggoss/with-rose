@@ -395,7 +395,7 @@
           <button type="button" data-filter="multi" onclick="setGardenFilter('multi')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">2주 이상 보유</button>
         </div>
 
-        <!-- 2x2 정렬 버튼 (육종가·장미위치는 미분류 포함 개수순 순환 지원) -->
+        <!-- 2x2 정렬 버튼 (육종가·장미위치는 미지정 포함 개수순 순환 지원) -->
         <div class="grid grid-cols-2 gap-2 mb-2">
           <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
           <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
@@ -403,18 +403,13 @@
           <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
         </div>
 
-        <!-- 육종가 / 장미위치 정렬 시 순환 상태 바 -->
+        <!-- 지금순번(수량) · 다음순번(수량) + 리셋 버튼 -->
         <div id="rotation-chip-bar" class="hidden mb-3">
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
-            <span id="rotation-status-text" class="text-[11px] font-semibold text-[#1f5c43] truncate"></span>
-            <button
-              type="button"
-              onclick="resetRotationSort()"
-              class="shrink-0 px-2.5 py-1 rounded-lg bg-[#f9e6e9] border border-[#e3b8c0] text-[11px] font-bold text-[#9e2a3b] active:scale-95 transition"
-            >
-              리셋
-            </button>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f9e6e9] border border-[#e3b8c0]">
+            <span id="rotation-status-text" class="text-[11px] font-semibold text-[#741c29] leading-snug"></span>
+            <button type="button" onclick="resetRotationSort()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43] active:scale-95 transition">↺ 리셋</button>
           </div>
+          <div id="rotation-chips" class="hidden flex gap-1.5 overflow-x-auto hide-scroll pb-1 mt-1.5"></div>
         </div>
 
         <div id="garden-list" class="space-y-3"></div>
@@ -546,7 +541,7 @@
     const APP_SHARE_URL = 'https://manggoss.github.io/with-rose/';
     const STORAGE_KEY = 'with_rose_pwa_db_v1';
     const DEFAULT_GROUPS = ['실내 화분', '베란다', '정원1구역', '정원2구역', '정원3구역'];
-    const UNCLASSIFIED_LABEL = '미분류';
+    const UNCLASSIFIED_LABEL = '미지정';
 
     const DEFAULT_BREEDERS = [
       { key: 'david_austin', label: '영국 오스틴', aliases: ['오스틴', '영국오스틴', '데이비드오스틴', '영국데이비드오스틴', 'davidaustin'] },
@@ -637,7 +632,7 @@
 
     function resolveBreeder(rawValue) {
       const trimmed = String(rawValue || '').trim();
-      if (!trimmed || trimmed === UNCLASSIFIED_LABEL || trimmed === '미상') {
+      if (!trimmed || trimmed === UNCLASSIFIED_LABEL || trimmed === '미분류' || trimmed === '미상') {
         return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
       }
       const norm = normalizeToken(trimmed);
@@ -910,6 +905,12 @@
       renderGarden();
     }
 
+    function jumpRotationGroup(type, key) {
+      ui.gardenSort = type;
+      ui.activeRotationFocus = `${type}:${key}`;
+      renderGarden();
+    }
+
     function renderGardenSortButtons() {
       const labels = {
         name: '이름순' + (ui.gardenSort === 'name' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
@@ -927,6 +928,7 @@
       });
     }
 
+    // 미지정 항목도 개수순 순환 및 정렬에 포함
     function buildFrequencyOrder(items, getKeyFn, offset = 0) {
       const counts = new Map();
       const labels = new Map();
@@ -950,7 +952,7 @@
       const hubRoseSub = document.getElementById('hub-rose-sub');
       const hubStarSub = document.getElementById('hub-star-sub');
       const chipBar = document.getElementById('rotation-chip-bar');
-      const statusEl = document.getElementById('rotation-status-text');
+      const statusTextEl = document.getElementById('rotation-status-text');
       if (!listEl) return;
 
       const varietyCounts = {};
@@ -973,7 +975,8 @@
         }
         if (!q) return true;
         const resolved = resolveBreeder(r.breeder);
-        const hay = [r.name, r.engName, r.breeder, resolved.label, r.origin, r.group, r.source, r.memo, r.scent]
+        const groupText = (r.group || '').trim() || UNCLASSIFIED_LABEL;
+        const hay = [r.name, r.engName, r.breeder, resolved.label, r.origin, groupText, r.source, r.memo, r.scent]
           .filter(Boolean).join(' ').toLowerCase();
         return hay.includes(q);
       });
@@ -984,7 +987,7 @@
           ? (r) => resolveBreeder(r.breeder)
           : (r) => {
               const g = String(r.group || '').trim();
-              if (!g || g === UNCLASSIFIED_LABEL) return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
+              if (!g || g === UNCLASSIFIED_LABEL || g === '미분류') return { key: '__unclassified__', label: UNCLASSIFIED_LABEL, isUnclassified: true };
               return { key: g, label: g, isUnclassified: false };
             };
 
@@ -1007,14 +1010,18 @@
           return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
         });
 
-        const total = ordered.length;
-        if (chipBar && statusEl && total > 0) {
-          const currentPos = ((offset % total) + total) % total;
-          const nextEntry = ordered[1] || ordered[0];
-          statusEl.textContent = `${currentPos + 1}/${total} · 다음: ${nextEntry.label}`;
-          chipBar.classList.remove('hidden');
-        } else if (chipBar) {
-          chipBar.classList.add('hidden');
+        // 버튼 아래 지금순번(수량) · 다음순번(수량) + 리셋 버튼 표시
+        if (chipBar && statusTextEl) {
+          if (ordered.length > 0) {
+            const cur = ordered[0];
+            const next = ordered.length > 1 ? ordered[1] : null;
+            statusTextEl.textContent = next
+              ? `지금: ${cur.label}(${cur.count}) · 다음: ${next.label}(${next.count})`
+              : `지금: ${cur.label}(${cur.count})`;
+            chipBar.classList.remove('hidden');
+          } else {
+            chipBar.classList.add('hidden');
+          }
         }
       } else {
         if (chipBar) chipBar.classList.add('hidden');
@@ -1074,7 +1081,1197 @@
         `;
       }).join('');
     }
-    /* 나머지 스크립트는 index (2)_2.html과 동일합니다. */
+
+    function buildRoseFormHtml(r) {
+      const groupOptions = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미').map(g =>
+        `<option value="${escapeHtml(g)}" ${(r?.group === g) ? 'selected' : ''}>${escapeHtml(g)}</option>`
+      ).join('');
+      const currentBreeder = resolveBreeder(r?.breeder);
+      const breederOptions = getAllBreederEntries().map(b =>
+        `<option value="${escapeHtml(b.label)}" ${(!currentBreeder.isUnclassified && currentBreeder.key === b.key) ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+      ).join('');
+
+      return `
+        <form onsubmit="saveRose(event, '${r ? r.id : ''}')" class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div id="rose-photo-preview" class="w-16 h-16 rounded-2xl bg-[#f9e6e9] border border-dashed border-[#9e2a3b] overflow-hidden flex items-center justify-center shrink-0">
+              ${r?.photo ? `<img src="${escapeHtml(r.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[24px]">🌹</span>`}
+            </div>
+            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] cursor-pointer">
+              사진 첨부 (선택)
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'rose-photo-data', 'rose-photo-preview')" />
+            </label>
+            <input type="hidden" id="rose-photo-data" value="${escapeHtml(r?.photo || '')}" />
+          </div>
+
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">품종명 *</label>
+            <input id="rose-name" required value="${escapeHtml(r?.name || '')}" placeholder="예: 르떵데세르 (모르면 무명)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">육종가</label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openBreederManagerModal('${r ? r.id : ''}')" class="px-1.5 py-0.5 rounded-md bg-[#f9e6e9] text-[#9e2a3b] text-[10px] font-semibold active:scale-95 transition">관리</button>
+                  <button type="button" onclick="searchRoseField('육종가')" class="px-1.5 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold active:scale-95 transition">검색</button>
+                </div>
+              </div>
+              <select id="rose-breeder" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="${UNCLASSIFIED_LABEL}" ${currentBreeder.isUnclassified ? 'selected' : ''}>${UNCLASSIFIED_LABEL}</option>
+                ${breederOptions}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">만난날</label>
+              <input id="rose-date" type="date" value="${escapeHtml(r?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">장미위치</label>
+                <button type="button" onclick="openGroupManagerModal('${r ? r.id : ''}')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold active:scale-95 transition">관리</button>
+              </div>
+              <select id="rose-group" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="">지정 안 함</option>
+                ${groupOptions}
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[12px] font-semibold text-[#1f2e28]">향기</label>
+                <button type="button" onclick="searchRoseField('향기')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold active:scale-95 transition">검색</button>
+              </div>
+              <select id="rose-scent" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="" ${!r?.scent ? 'selected' : ''}>표시 안 함</option>
+                <option value="향기 강함" ${r?.scent === '향기 강함' ? 'selected' : ''}>향기 강함</option>
+                <option value="향기 중간" ${r?.scent === '향기 중간' ? 'selected' : ''}>향기 중간</option>
+                <option value="향기 약함" ${r?.scent === '향기 약함' ? 'selected' : ''}>향기 약함</option>
+                <option value="무향" ${r?.scent === '무향' ? 'selected' : ''}>무향</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">만족도</label>
+              <select id="rose-rating" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="5" ${(r?.rating ?? 5) == 5 ? 'selected' : ''}>★★★★★ (5점)</option>
+                <option value="4" ${r?.rating == 4 ? 'selected' : ''}>★★★★ (4점)</option>
+                <option value="3" ${r?.rating == 3 ? 'selected' : ''}>★★★ (3점)</option>
+                <option value="2" ${r?.rating == 2 ? 'selected' : ''}>★★ (2점)</option>
+                <option value="1" ${r?.rating == 1 ? 'selected' : ''}>★ (1점)</option>
+              </select>
+            </div>
+            ${!r ? `
+              <div>
+                <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">수량 (2주 이상 자동 분리)</label>
+                <input id="rose-qty" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+              </div>
+            ` : `
+              <div>
+                <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">개체 표기</label>
+                <input id="rose-label" value="${escapeHtml(r?.label || r?.name || '')}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+              </div>
+            `}
+          </div>
+
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">메모 / 입수 경로</label>
+            <textarea id="rose-memo" rows="2" placeholder="특징, 수형, 구매처 등" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(r?.memo || '')}</textarea>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button type="button" onclick="openGardenSubView('list')" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold shadow-sm">저장</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function openBreederManagerModal(returnRoseId = '') {
+      const entries = getAllBreederEntries();
+      const customKeys = new Set((db.customBreeders || []).map(b => b.key));
+      const optionsHtml = entries.map(b => `<option value="${escapeHtml(b.key)}">${escapeHtml(b.label)}</option>`).join('');
+      const listHtml = entries.map(b => {
+        const isCustom = customKeys.has(b.key);
+        const count = db.roses.filter(r => resolveBreeder(r.breeder).key === b.key).length;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
+            <div class="text-[12px] font-medium text-[#1f2e28] truncate">
+              ${escapeHtml(b.label)}
+              <span class="text-[11px] text-[#586b62]">(${count}주)</span>
+              ${!isCustom ? '<span class="ml-1 text-[10px] text-[#1f5c43]">기본</span>' : ''}
+            </div>
+            ${isCustom
+              ? `<button type="button" onclick="deleteCustomBreeder('${escapeHtml(b.key)}', '${returnRoseId}')" class="px-2 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>`
+              : ''}
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">육종가 관리 (추가/병합)</h3>
+          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
+        </div>
+
+        <div class="card p-3 space-y-2 mb-3">
+          <div class="text-[12px] font-bold text-[#1f2e28]">새 육종가 추가</div>
+          <div class="flex gap-2">
+            <input id="bm-new-label" placeholder="예: 미국 위크스" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[13px]" />
+            <button type="button" onclick="addCustomBreeder('${returnRoseId}')" class="px-3.5 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold shrink-0">추가</button>
+          </div>
+        </div>
+
+        <div class="card p-3 space-y-2 mb-3">
+          <div class="text-[12px] font-bold text-[#1f2e28]">중복/별칭 합치기</div>
+          <div class="flex gap-2">
+            <input id="bm-alias-input" placeholder="예: 영국ㅡ오스틴, 데이비드오스틴" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px]" />
+            <select id="bm-target-key" class="px-2.5 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] max-w-[140px]">
+              ${optionsHtml}
+            </select>
+          </div>
+          <button type="button" onclick="mergeBreederAlias('${returnRoseId}')" class="w-full py-2 rounded-xl bg-[#9e2a3b] text-white text-[12px] font-semibold">대표 육종가로 합치기</button>
+        </div>
+
+        <div class="space-y-1.5 mb-3 max-h-48 overflow-y-auto">${listHtml}</div>
+        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
+      `);
+    }
+
+    function addCustomBreeder(returnRoseId) {
+      const label = (document.getElementById('bm-new-label')?.value || '').trim();
+      if (!label) return;
+      const key = 'custom_' + normalizeToken(label) + '_' + Date.now().toString(36).slice(-4);
+      db.customBreeders = db.customBreeders || [];
+      db.customBreeders.push({ key, label, aliases: [label, normalizeToken(label)] });
+      saveDB();
+      showToast(`'${label}' 육종가를 추가했어요.`);
+      openBreederManagerModal(returnRoseId);
+    }
+
+    function mergeBreederAlias(returnRoseId) {
+      const aliasRaw = (document.getElementById('bm-alias-input')?.value || '').trim();
+      const targetKey = document.getElementById('bm-target-key')?.value;
+      const target = getAllBreederEntries().find(b => b.key === targetKey);
+      if (!aliasRaw || !target) {
+        showToast('합칠 이름과 대표 육종가를 선택해 주세요.');
+        return;
+      }
+      const norm = normalizeToken(aliasRaw);
+      db.breederAliases = db.breederAliases || {};
+      db.breederAliases[norm] = target.key;
+
+      let updatedCount = 0;
+      db.roses.forEach(r => {
+        if (normalizeToken(r.breeder) === norm || r.breeder === aliasRaw) {
+          r.breeder = target.label;
+          updatedCount += 1;
+        }
+      });
+      saveDB();
+      showToast(`'${aliasRaw}' → '${target.label}'로 합쳤어요. (${updatedCount}주 반영)`);
+      openBreederManagerModal(returnRoseId);
+    }
+
+    function deleteCustomBreeder(key, returnRoseId) {
+      db.customBreeders = (db.customBreeders || []).filter(b => b.key !== key);
+      saveDB();
+      showToast('사용자 육종가를 삭제했어요.');
+      openBreederManagerModal(returnRoseId);
+    }
+
+    function renderRoseFormInPage(editId = null) {
+      const container = document.getElementById('garden-add-container');
+      const titleEl = document.getElementById('add-page-title');
+      if (!container) return;
+      const r = editId ? db.roses.find(x => x.id === editId) : null;
+      if (titleEl) titleEl.textContent = r ? '장미 수정' : '장미 추가';
+      container.innerHTML = buildRoseFormHtml(r);
+    }
+
+    function saveRose(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('rose-name').value.trim();
+      if (!name) return;
+      const breederRaw = document.getElementById('rose-breeder').value.trim();
+      const breederResolved = resolveBreeder(breederRaw);
+      const base = {
+        name,
+        breeder: breederResolved.isUnclassified ? UNCLASSIFIED_LABEL : breederResolved.label,
+        date: document.getElementById('rose-date').value || todayStr(),
+        group: document.getElementById('rose-group').value,
+        scent: document.getElementById('rose-scent').value,
+        rating: Number(document.getElementById('rose-rating').value || 5),
+        memo: document.getElementById('rose-memo').value.trim(),
+        photo: document.getElementById('rose-photo-data').value || '',
+        isUnknown: name === '무명' || name.includes('미상')
+      };
+
+      if (id) {
+        const idx = db.roses.findIndex(x => x.id === id);
+        if (idx >= 0) {
+          db.roses[idx] = {
+            ...db.roses[idx],
+            ...base,
+            label: document.getElementById('rose-label')?.value.trim() || name
+          };
+        }
+        showToast('장미 정보를 수정했어요.');
+      } else {
+        const qty = Math.max(1, Math.min(20, Number(document.getElementById('rose-qty')?.value || 1)));
+        const existingSame = db.roses.filter(x => x.name.trim().toLowerCase() === name.toLowerCase()).length;
+        for (let i = 0; i < qty; i++) {
+          const num = existingSame + i + 1;
+          db.roses.push({
+            id: uid(),
+            ...base,
+            label: (qty > 1 || existingSame > 0) ? `${name} #${num}` : name
+          });
+        }
+        showToast(qty > 1 ? `${name} ${qty}주가 자동 분리되어 등록됐어요.` : `${name}을(를) 나의 장미에 추가했어요.`);
+      }
+      saveDB();
+      ui.gardenSubView = 'list';
+      ui.editingRoseId = null;
+      renderAll();
+    }
+
+    function deleteRose(id) {
+      openConfirmModal('이 장미 카드를 삭제할까요?', () => {
+        db.roses = db.roses.filter(r => r.id !== id);
+        saveDB();
+        renderAll();
+        showToast('삭제했어요.');
+      });
+    }
+
+    function openMoveToStarModal(id) {
+      const r = db.roses.find(x => x.id === id);
+      if (!r) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">떠난 장미로 보내기</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
+        </div>
+        <p class="text-[13px] text-[#586b62] mb-3"><b>${escapeHtml(r.label || r.name)}</b>의 기억을 떠난 장미에 보관합니다.</p>
+        <select id="star-reason" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px] mb-4">
+          <option value="과습">원인: 과습</option>
+          <option value="건조">원인: 건조</option>
+          <option value="병충해">원인: 병충해</option>
+          <option value="동해/더위">원인: 동해/더위</option>
+          <option value="분양/이별">원인: 분양/이별</option>
+          <option value="기타">원인: 기타</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold">취소</button>
+          <button type="button" onclick="confirmMoveToStar('${r.id}')" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">보관하기</button>
+        </div>
+      `);
+    }
+
+    function confirmMoveToStar(id) {
+      const r = db.roses.find(x => x.id === id);
+      if (!r) return;
+      const reason = document.getElementById('star-reason')?.value || '기타';
+      db.stars.push({ ...r, leftDate: todayStr(), reason });
+      db.roses = db.roses.filter(x => x.id !== id);
+      saveDB();
+      closeModal();
+      renderAll();
+      showToast('떠난 장미에 소중히 보관했어요.');
+    }
+
+    function renderStarsInPage() {
+      const container = document.getElementById('stars-list-container');
+      const sumEl = document.getElementById('stars-summary');
+      if (!container) return;
+      if (sumEl) sumEl.textContent = `${db.stars.length}주 보관 중`;
+
+      if (!db.stars.length) {
+        container.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">아직 기록된 떠난 장미가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = db.stars.map(s => {
+        const displayName = s.label || s.name || '무명';
+        return `
+        <div class="card p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="font-bold text-[14px] text-[#1f2e28] truncate">${escapeHtml(displayName)}</div>
+              <button type="button" onclick="openStarDetailModal('${s.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-[#f4f7f5] border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43] active:scale-95 transition">보기</button>
+            </div>
+            <div class="text-[11px] text-[#586b62] mt-0.5">${escapeHtml(s.leftDate || '')} · ${escapeHtml(s.reason || '기타')}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="restoreStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold">복구</button>
+            <button type="button" onclick="deleteStar('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] text-[#9e2a3b] text-[11px] font-semibold">삭제</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function openStarDetailModal(id) {
+      const s = db.stars.find(x => x.id === id);
+      if (!s) return;
+      const displayName = s.label || s.name || '무명';
+      const ratingStars = s.rating ? '★'.repeat(Number(s.rating)) + ` (${s.rating}점)` : '미기록';
+      const rows = [
+        ['품종명', s.name || '무명'],
+        ['개체 표기', s.label || s.name || '-'],
+        ['영문명', s.engName || '-'],
+        ['육종가', s.breeder || '-'],
+        ['원산지', s.origin || '-'],
+        ['만난날', s.date || '-'],
+        ['떠난날', s.leftDate || '-'],
+        ['원인', s.reason || '기타'],
+        ['장미위치', s.group || '지정 안 함'],
+        ['입수 경로', s.source || '-'],
+        ['향기', s.scent || '표시 안 함'],
+        ['만족도', ratingStars]
+      ];
+      const rowsHtml = rows.map(([k, v]) => `
+        <div class="flex items-start justify-between gap-3 py-2 border-b border-[#d5e2da]/70 last:border-b-0">
+          <span class="text-[12px] text-[#586b62] shrink-0">${escapeHtml(k)}</span>
+          <span class="text-[12px] font-semibold text-[#1f2e28] text-right break-all">${escapeHtml(v)}</span>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">떠난 장미 기록</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62] leading-none px-1">×</button>
+        </div>
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
+              ${s.photo ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />` : `<span class="text-[30px]">🌹</span>`}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-[17px] text-[#1f2e28] break-words">${escapeHtml(displayName)}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                ${s.leftDate ? `<span class="px-2 py-0.5 rounded-full bg-[#f9e6e9] text-[#9e2a3b] text-[11px] font-semibold">떠난날 ${escapeHtml(s.leftDate)}</span>` : ''}
+                ${s.reason ? `<span class="px-2 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold">${escapeHtml(s.reason)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="pt-1">${rowsHtml}</div>
+          <div class="pt-2">
+            <div class="text-[12px] font-semibold text-[#1f2e28] mb-1">메모 / 입수 경로</div>
+            <div class="p-3 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] text-[#1f2e28] whitespace-pre-wrap leading-relaxed">${escapeHtml(s.memo || '저장된 메모가 없습니다.')}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <button type="button" onclick="closeModal(); restoreStar('${s.id}')" class="py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">나의 정원으로 복구</button>
+          <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-[#9e2a3b] text-white text-[13px] font-semibold">닫기</button>
+        </div>
+      `);
+    }
+
+    function restoreStar(id) {
+      const s = db.stars.find(x => x.id === id);
+      if (!s) return;
+      const { leftDate, reason, ...rest } = s;
+      db.roses.push(rest);
+      db.stars = db.stars.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      showToast('나의 장미로 복구했어요.');
+    }
+
+    function deleteStar(id) {
+      db.stars = db.stars.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      showToast('완전 삭제했어요.');
+    }
+
+    function setWishFilter(f) {
+      ui.wishFilter = f;
+      document.querySelectorAll('.wfilter-btn').forEach(btn => {
+        btn.className = btn.dataset.wfilter === f
+          ? 'wfilter-btn px-4 py-1.5 rounded-full border text-[12px] font-medium chip-active-rose'
+          : 'wfilter-btn px-4 py-1.5 rounded-full border text-[12px] font-medium chip-idle';
+      });
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const listEl = document.getElementById('wish-list');
+      const sumEl = document.getElementById('wish-summary');
+      if (!listEl) return;
+      if (sumEl) sumEl.textContent = `${db.wishes.length}종 눈여겨보는 중`;
+
+      const items = db.wishes.filter(w => ui.wishFilter === 'all' || w.status === ui.wishFilter)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">데려오고 싶은 장미를 [+ 장미 찜하기]로 메모해 보세요.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(w => `
+        <div class="card p-3.5">
+          <div class="flex items-start gap-3">
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
+                ${w.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
+              </div>
+              <button type="button" onclick="searchWishPhotoById('${w.id}')" class="px-2 py-0.5 rounded-md bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold active:scale-95 transition">사진 검색</button>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-[15px] text-[#1f2e28] truncate">${escapeHtml(w.name)}</div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${w.status === 'reserved' ? 'bg-[#e2efe8] text-[#1f5c43]' : 'bg-[#f9e6e9] text-[#9e2a3b]'}">${w.status === 'reserved' ? '예약 중' : '찜'}</span>
+              </div>
+              <div class="text-[11px] text-[#586b62] mt-0.5">${escapeHtml(w.date || '')}</div>
+              ${w.note ? `<div class="text-[12px] text-[#1f2e28] mt-1">${escapeHtml(w.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mt-3">
+            <button type="button" onclick="moveWishToGarden('${w.id}')" class="col-span-2 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold">나의 정원으로 이동</button>
+            <button type="button" onclick="openWishModal('${w.id}')" class="py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] font-semibold text-[#1f2e28]">보기</button>
+            <button type="button" onclick="deleteWish('${w.id}')" class="py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[12px] font-semibold text-[#9e2a3b]">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openWishModal(id = null) {
+      const w = id ? db.wishes.find(x => x.id === id) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">${w ? '찜 수정' : '장미 찜하기'}</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
+        </div>
+        <form onsubmit="saveWish(event, '${w ? w.id : ''}')" class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div id="wish-photo-preview" class="w-14 h-14 rounded-2xl bg-[#f9e6e9] border border-dashed border-[#9e2a3b] overflow-hidden flex items-center justify-center shrink-0">
+              ${w?.photo ? `<img src="${escapeHtml(w.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[22px]">🌹</span>`}
+            </div>
+            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] cursor-pointer">
+              사진 첨부 (선택)
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'wish-photo-data', 'wish-photo-preview')" />
+            </label>
+            <input type="hidden" id="wish-photo-data" value="${escapeHtml(w?.photo || '')}" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">품종명 *</label>
+            <input id="wish-name" required value="${escapeHtml(w?.name || '')}" placeholder="예: 폼포넬라" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">등록 날짜</label>
+              <input id="wish-date" type="date" value="${escapeHtml(w?.date || todayStr())}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">상태</label>
+              <select id="wish-status" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="wish" ${(w?.status || 'wish') === 'wish' ? 'selected' : ''}>찜</option>
+                <option value="reserved" ${w?.status === 'reserved' ? 'selected' : ''}>예약 중</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">간단한 설명 · 구매처 · 가격</label>
+            <input id="wish-note" value="${escapeHtml(w?.note || '')}" placeholder="예: 꽃집 20,000원" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold">저장</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveWish(e, id) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('wish-name').value.trim(),
+        date: document.getElementById('wish-date').value || todayStr(),
+        status: document.getElementById('wish-status').value,
+        note: document.getElementById('wish-note').value.trim(),
+        photo: document.getElementById('wish-photo-data').value || ''
+      };
+      if (!data.name) return;
+      if (id) {
+        const idx = db.wishes.findIndex(x => x.id === id);
+        if (idx >= 0) db.wishes[idx] = { ...db.wishes[idx], ...data };
+      } else {
+        db.wishes.push({ id: uid(), ...data });
+      }
+      saveDB();
+      closeModal();
+      renderAll();
+      showToast(id ? '수정했어요.' : '위시리스트에 담았어요.');
+    }
+
+    function moveWishToGarden(id) {
+      const w = db.wishes.find(x => x.id === id);
+      if (!w) return;
+      db.roses.push({
+        id: uid(),
+        name: w.name,
+        label: w.name,
+        date: todayStr(),
+        memo: w.note || '',
+        photo: w.photo || '',
+        rating: 5,
+        breeder: UNCLASSIFIED_LABEL,
+        scent: '',
+        group: ''
+      });
+      db.wishes = db.wishes.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      showToast(`${w.name}을(를) 나의 정원으로 옮겼어요!`);
+    }
+
+    function deleteWish(id) {
+      db.wishes = db.wishes.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      showToast('삭제했어요.');
+    }
+
+    function setNoteTab(t) {
+      ui.noteTab = t;
+      document.querySelectorAll('.ntab-btn').forEach(btn => {
+        btn.className = btn.dataset.ntab === t
+          ? 'ntab-btn py-2 rounded-xl text-[12px] font-semibold bg-[#1f5c43] text-white'
+          : 'ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]';
+      });
+      const filterRow = document.getElementById('care-filter-row');
+      if (filterRow) filterRow.classList.toggle('hidden', t !== 'care');
+      renderNotes();
+    }
+
+    function setCareFilter(f) {
+      ui.careFilter = f;
+      document.querySelectorAll('.cfilter-btn').forEach(btn => {
+        btn.className = btn.dataset.cfilter === f
+          ? 'cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-active-green'
+          : 'cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-idle';
+      });
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const listEl = document.getElementById('note-list');
+      if (!listEl) return;
+
+      let items = db.notes.filter(n => n.kind === ui.noteTab);
+      if (ui.noteTab === 'care' && ui.careFilter !== '전체') {
+        items = items.filter(n => n.careType === ui.careFilter);
+      }
+      items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">아직 작성된 기록이 없습니다. [+ 기록하기]를 눌러 추가해 보세요.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(n => {
+        const dinfo = getDDayInfo(n.date);
+        const badge = n.kind === 'care' ? (n.careType || '돌봄') : (n.kind === 'cutting' ? '삽목' : n.kind === 'grafting' ? '접목' : '씨앗');
+        return `
+          <div class="card p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[11px] font-semibold shrink-0">${escapeHtml(badge)}</span>
+                <span class="font-bold text-[14px] text-[#1f2e28] truncate">${escapeHtml(n.target || n.title || '모든 장미')}</span>
+              </div>
+              <span class="text-[12px] font-semibold shrink-0 ${dinfo.isFuture ? 'text-[#9e2a3b]' : 'text-[#586b62]'}">${escapeHtml(n.date || '')} · ${dinfo.label}</span>
+            </div>
+            ${n.detail ? `<p class="text-[12px] text-[#1f2e28] mb-1">${escapeHtml(n.detail)}</p>` : ''}
+            ${n.memo ? `<p class="text-[12px] text-[#586b62] mb-2">${escapeHtml(n.memo)}</p>` : ''}
+            <div class="flex justify-end gap-1.5 mt-2">
+              <button type="button" onclick="openNoteModal('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#f4f7f5] border border-[#d5e2da] text-[11px] font-semibold text-[#1f5c43]">보기</button>
+              <button type="button" onclick="deleteNote('${n.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNoteModal(id = null) {
+      const n = id ? db.notes.find(x => x.id === id) : null;
+      const kind = n ? n.kind : ui.noteTab;
+      ui.selectedGroupsInModal = Array.isArray(n?.groupNames) && n.groupNames.length
+        ? [...n.groupNames]
+        : (n?.groupName ? [n.groupName] : ['모든 장미']);
+      ui.selectedRoseIdsInModal = Array.isArray(n?.roseIds) ? [...n.roseIds] : [];
+      if (ui.selectedGroupsInModal.includes('모든 장미') && !n) {
+        ui.selectedRoseIdsInModal = db.roses.map(r => r.id);
+      }
+
+      if (kind !== 'care') {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[18px] font-bold text-[#1f2e28]">${kind === 'cutting' ? '삽목 노트' : kind === 'grafting' ? '접목 노트' : '씨앗 일기'} ${n ? '수정' : '기록'}</h3>
+            <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
+          </div>
+          <form onsubmit="saveSimpleNote(event, '${kind}', '${n ? n.id : ''}')" class="space-y-3">
+            <input id="sn-title" required value="${escapeHtml(n?.title || n?.target || '')}" placeholder="품종 / 제목" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            <input id="sn-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            <textarea id="sn-memo" rows="3" placeholder="관찰 내용, 성공 여부 등" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold">취소</button>
+              <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#1f5c43] text-white text-[14px] font-semibold">저장</button>
+            </div>
+          </form>
+        `);
+        return;
+      }
+
+      const careTypes = ['물주기', '살균제', '살충제', '시비', '전정', '분갈이', '기타'];
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">돌봄 일지 ${n ? '수정' : '기록'}</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62]">×</button>
+        </div>
+        <form onsubmit="saveCareNote(event, '${n ? n.id : ''}')" class="space-y-3">
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">날짜 (앞날 선택 시 D- 자동 표기)</label>
+            <input id="care-date" type="date" value="${escapeHtml(n?.date || todayStr())}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1.5">종류</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${careTypes.map(ct => `
+                <button type="button" data-ct="${ct}" onclick="selectCareType(this)" class="ct-btn px-3 py-1.5 rounded-full border text-[12px] font-medium ${(n?.careType || '물주기') === ct ? 'chip-active-green' : 'chip-idle'}">${ct}</button>
+              `).join('')}
+            </div>
+            <input type="hidden" id="care-type-val" value="${escapeHtml(n?.careType || '물주기')}" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">약제명 · 비료 · 희석 배수 (선택)</label>
+            <input id="care-detail" value="${escapeHtml(n?.detail || '')}" placeholder="예: 살균제 1000배 희석" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          </div>
+          <div class="card p-3 space-y-2.5">
+            <div class="text-[12px] font-bold text-[#1f2e28]">대상 장미위치 (복수 선택 가능)</div>
+            <div id="modal-group-chips" class="flex flex-wrap gap-1.5"></div>
+            <div class="text-[11px] text-[#586b62] pt-1">또는 개별 장미 다중 선택</div>
+            <div id="modal-rose-checks" class="max-h-32 overflow-y-auto space-y-1"></div>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">메모</label>
+            <textarea id="care-memo" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(n?.memo || '')}</textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">취소</button>
+            <button type="submit" class="col-span-2 py-3 rounded-xl bg-[#1f5c43] text-white text-[14px] font-semibold">저장</button>
+          </div>
+        </form>
+      `);
+      renderModalGroups();
+      renderModalRoseChecks();
+    }
+
+    function selectCareType(btn) {
+      document.querySelectorAll('.ct-btn').forEach(b => {
+        b.className = 'ct-btn px-3 py-1.5 rounded-full border text-[12px] font-medium chip-idle';
+      });
+      btn.className = 'ct-btn px-3 py-1.5 rounded-full border text-[12px] font-medium chip-active-green';
+      const input = document.getElementById('care-type-val');
+      if (input) input.value = btn.dataset.ct;
+    }
+
+    function renderModalGroups() {
+      const box = document.getElementById('modal-group-chips');
+      if (!box) return;
+      const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
+      const allGroups = ['모든 장미', ...customGroups];
+      box.innerHTML = allGroups.map(g => {
+        const active = ui.selectedGroupsInModal.includes(g);
+        return `
+          <button
+            type="button"
+            onclick="toggleModalGroup('${escapeHtml(g)}')"
+            class="px-3 py-1.5 rounded-full border text-[12px] font-medium transition ${active ? 'chip-active-rose' : 'chip-idle'}"
+          >${escapeHtml(g)}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleModalGroup(g) {
+      if (g === '모든 장미') {
+        ui.selectedGroupsInModal = ['모든 장미'];
+        ui.selectedRoseIdsInModal = db.roses.map(r => r.id);
+      } else {
+        ui.selectedGroupsInModal = ui.selectedGroupsInModal.filter(x => x !== '모든 장미');
+        if (ui.selectedGroupsInModal.includes(g)) ui.selectedGroupsInModal = ui.selectedGroupsInModal.filter(x => x !== g);
+        else ui.selectedGroupsInModal.push(g);
+        if (ui.selectedGroupsInModal.length === 0) {
+          ui.selectedGroupsInModal = ['모든 장미'];
+          ui.selectedRoseIdsInModal = db.roses.map(r => r.id);
+        } else {
+          ui.selectedRoseIdsInModal = db.roses.filter(r => ui.selectedGroupsInModal.includes(r.group)).map(r => r.id);
+        }
+      }
+      renderModalGroups();
+      renderModalRoseChecks();
+    }
+
+    function openGroupManagerModal(returnRoseId = '') {
+      const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
+      const listHtml = customGroups.map(g => {
+        const count = db.roses.filter(r => r.group === g).length;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
+            <div class="text-[13px] font-medium text-[#1f2e28] truncate">${escapeHtml(g)} <span class="text-[11px] text-[#586b62]">(${count}주)</span></div>
+            <button type="button" onclick="deleteGroupFromManager('${escapeHtml(g)}', '${returnRoseId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">장미위치 관리</h3>
+          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
+        </div>
+        <div class="flex gap-2 mb-4">
+          <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+          <button type="button" onclick="addGroupFromManager('${returnRoseId}')" class="px-4 py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold shrink-0">추가</button>
+        </div>
+        <div class="space-y-2 mb-4 max-h-60 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f9e6e9] border border-[#e3b8c0]">
+            <span class="text-[13px] font-semibold text-[#9e2a3b]">모든 장미 (기본 · 삭제 불가)</span>
+          </div>
+          ${listHtml || '<div class="text-[12px] text-[#586b62] text-center py-4">추가된 위치가 없습니다.</div>'}
+        </div>
+        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
+      `);
+    }
+
+    function addGroupFromManager(returnRoseId) {
+      const input = document.getElementById('gm-new-group');
+      const name = (input?.value || '').trim();
+      if (!name) return;
+      if (name === '모든 장미' || name === '전체 장미') {
+        showToast('기본 이름과 같은 위치는 추가할 수 없어요.');
+        return;
+      }
+      if (!db.groups.includes(name)) {
+        db.groups.push(name);
+        saveDB();
+        showToast(`'${name}' 위치를 추가했어요.`);
+      } else {
+        showToast('이미 존재하는 위치예요.');
+      }
+      openGroupManagerModal(returnRoseId);
+    }
+
+    function deleteGroupFromManager(g, returnRoseId) {
+      const count = db.roses.filter(r => r.group === g).length;
+      const doDelete = () => {
+        db.groups = db.groups.filter(x => x !== g);
+        db.roses.forEach(r => { if (r.group === g) r.group = ''; });
+        saveDB();
+        showToast(`'${g}' 위치를 삭제했어요.`);
+        openGroupManagerModal(returnRoseId);
+      };
+      if (count > 0) openConfirmModal(`'${g}' 위치에 장미 ${count}주가 연결되어 있어요. 연결을 해제하고 삭제할까요?`, doDelete);
+      else doDelete();
+    }
+
+    function renderModalRoseChecks() {
+      const box = document.getElementById('modal-rose-checks');
+      if (!box) return;
+      if (!db.roses.length) {
+        box.innerHTML = `<div class="text-[11px] text-[#73857c]">등록된 장미가 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = db.roses.map(r => {
+        const checked = ui.selectedRoseIdsInModal.includes(r.id);
+        return `
+          <label class="flex items-center gap-2 text-[12px] text-[#1f2e28] py-0.5 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRoseInModal('${r.id}', this.checked)" />
+            <span>${escapeHtml(r.label || r.name)}</span>
+            ${r.group ? `<span class="text-[10px] text-[#586b62]">(${escapeHtml(r.group)})</span>` : ''}
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleRoseInModal(id, checked) {
+      if (checked) {
+        if (!ui.selectedRoseIdsInModal.includes(id)) ui.selectedRoseIdsInModal.push(id);
+      } else {
+        ui.selectedRoseIdsInModal = ui.selectedRoseIdsInModal.filter(x => x !== id);
+      }
+    }
+
+    function saveCareNote(e, id) {
+      e.preventDefault();
+      const ids = ui.selectedRoseIdsInModal;
+      const groupNames = ui.selectedGroupsInModal.length ? [...ui.selectedGroupsInModal] : ['모든 장미'];
+      let target = groupNames.join(', ');
+      if (ids.length === 1) {
+        const r = db.roses.find(x => x.id === ids[0]);
+        if (r) target = r.label || r.name;
+      } else if (ids.length > 1) {
+        const first = db.roses.find(x => x.id === ids[0]);
+        target = first ? `${first.label || first.name} 외 ${ids.length - 1}주` : target;
+      }
+
+      const data = {
+        kind: 'care',
+        date: document.getElementById('care-date').value || todayStr(),
+        careType: document.getElementById('care-type-val').value || '물주기',
+        detail: document.getElementById('care-detail').value.trim(),
+        memo: document.getElementById('care-memo').value.trim(),
+        groupName: groupNames[0],
+        groupNames,
+        roseIds: [...ids],
+        target
+      };
+
+      if (id) {
+        const idx = db.notes.findIndex(x => x.id === id);
+        if (idx >= 0) db.notes[idx] = { ...db.notes[idx], ...data };
+      } else {
+        db.notes.push({ id: uid(), ...data });
+      }
+      saveDB();
+      closeModal();
+      renderAll();
+      showToast('돌봄 일지를 저장했어요.');
+    }
+
+    function saveSimpleNote(e, kind, id) {
+      e.preventDefault();
+      const data = {
+        kind,
+        title: document.getElementById('sn-title').value.trim(),
+        target: document.getElementById('sn-title').value.trim(),
+        date: document.getElementById('sn-date').value || todayStr(),
+        memo: document.getElementById('sn-memo').value.trim()
+      };
+      if (id) {
+        const idx = db.notes.findIndex(x => x.id === id);
+        if (idx >= 0) db.notes[idx] = { ...db.notes[idx], ...data };
+      } else {
+        db.notes.push({ id: uid(), ...data });
+      }
+      saveDB();
+      closeModal();
+      renderAll();
+      showToast('기록을 저장했어요.');
+    }
+
+    function deleteNote(id) {
+      db.notes = db.notes.filter(n => n.id !== id);
+      saveDB();
+      renderAll();
+      showToast('삭제했어요.');
+    }
+
+    function handlePhotoUpload(event, hiddenId, previewId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 480;
+          let { width, height } = img;
+          if (width > max || height > max) {
+            if (width >= height) { height = Math.round(height * max / width); width = max; }
+            else { width = Math.round(width * max / height); height = max; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const h = document.getElementById(hiddenId);
+          if (h) h.value = dataUrl;
+          const p = document.getElementById(previewId);
+          if (p) p.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openShareModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">WITH ROSE 공유하기</h3>
+          <button type="button" onclick="closeModal()" class="text-[22px] text-[#586b62] leading-none px-1">×</button>
+        </div>
+        <div class="space-y-3">
+          <div class="card p-3.5">
+            <div class="text-[12px] font-semibold text-[#1f2e28] mb-2">접속 주소</div>
+            <div class="flex items-center gap-2">
+              <input type="text" readonly value="${APP_SHARE_URL}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f4f7f5] border border-[#d5e2da] text-[12px] text-[#1f2e28]" onclick="this.select()" />
+              <button type="button" onclick="copyShareLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#1f5c43] text-white text-[12px] font-semibold active:scale-95 transition">링크 복사</button>
+            </div>
+          </div>
+          <button type="button" onclick="shareApp()" class="w-full py-3 rounded-xl bg-[#9e2a3b] text-white text-[14px] font-semibold shadow-sm active:scale-95 transition">간단 공유하기</button>
+          <div class="p-3.5 rounded-2xl bg-[#e2efe8] border border-[#c8dac9] text-[12px] text-[#1f2e28] leading-relaxed">
+            <p class="font-bold text-[#1f5c43] mb-1">🎄 설치 꿀팁 (함께 전달해 주세요)</p>
+            <p>카톡이나 카페 앱 안이 아니라 <b>Chrome(안드로이드) / Safari(아이폰)</b>으로 열어 <b>[홈 화면에 추가]</b>하시면 앱처럼 바로 쓰실 수 있어요!</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal()" class="w-full mt-4 py-3 rounded-xl bg-white border border-[#d5e2da] text-[13px] font-semibold text-[#586b62]">닫기</button>
+      `);
+    }
+
+    function copyShareLink() {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = APP_SHARE_URL;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('링크가 복사되었어요!');
+      } catch (e) {
+        showToast(APP_SHARE_URL);
+      }
+    }
+
+    async function shareApp() {
+      const shareData = {
+        title: 'WITH ROSE - by 서산망고',
+        text: '위드로즈 회원님들과 함께 쓰는 장미 관리 기록 앱 WITH ROSE',
+        url: APP_SHARE_URL
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      copyShareLink();
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4 shrink-0">
+          <h3 class="text-[20px] font-bold text-[#1f2e28]">설정</h3>
+          <button type="button" onclick="closeModal()" class="text-[24px] text-[#586b62] leading-none px-1">×</button>
+        </div>
+        <div class="space-y-3.5 flex-1 overflow-y-auto pr-0.5">
+          <div class="card p-4 space-y-2.5">
+            <div class="text-[14px] font-bold text-[#1f2e28]">데이터 관리 (내 폰 단독 저장)</div>
+            <p class="text-[12px] text-[#586b62] leading-relaxed">모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="exportJSON()" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold active:scale-95 transition">JSON 백업</button>
+              <label class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[#1f2e28] text-[13px] font-semibold text-center cursor-pointer active:scale-95 transition">
+                JSON 복원
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+              </label>
+            </div>
+            <button type="button" onclick="resetAllData()" class="w-full py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[#9e2a3b] text-[12px] font-semibold">전체 데이터 초기화</button>
+          </div>
+          <button type="button" onclick="openManualModal()" class="card w-full p-4 flex items-center justify-between text-left active:scale-[0.99] transition">
+            <span class="text-[14px] font-bold text-[#1f5c43] underline underline-offset-4">📖 사용 설명서 보기</span>
+            <svg class="w-4 h-4 text-[#586b62]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <div class="pt-1">
+            <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
+              <div class="ending-credits-roll py-6 space-y-6">
+                <div class="text-[15px] tracking-wide">
+                  <span class="text-[#e5c67b] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
+                  <span class="font-bold text-[19px] text-[#fff8ea] tracking-[0.08em]">서산망고</span>
+                </div>
+                <div class="w-10 h-px bg-[#e5c67b]/60"></div>
+                <div class="space-y-4">
+                  <div class="text-[12px] text-[#e5c67b] tracking-[0.22em]">도움 주신 분</div>
+                  <div class="font-serif-title text-[22px] font-bold text-[#f7c5cc] tracking-[0.12em]">Cafe. With Rose</div>
+                  <div class="space-y-2.5 text-[14px] text-[#faf5ea] tracking-wide">
+                    <div>매니저 퀸즈안젤라</div>
+                    <div>스텝 마옵</div>
+                    <div>스텝 비바라기</div>
+                  </div>
+                </div>
+                <div class="w-10 h-px bg-[#e5c67b]/60"></div>
+                <div class="pt-2 space-y-1.5">
+                  <div class="font-serif-title text-[16px] text-[#e5c67b] tracking-[0.2em]">With.</div>
+                  <div class="text-[16px] font-semibold text-[#fff8ea] tracking-[0.06em]">With Rose 회원님들</div>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#73857c] text-center mt-2">화면을 누르고 있으면 잠시 멈춰요</p>
+          </div>
+        </div>
+      `, 'modal-sheet-settings');
+    }
+
+    function openManualModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-[18px] font-bold text-[#1f2e28]">📖 사용 설명서</h3>
+          <button type="button" onclick="openSettingsModal()" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 설정</button>
+        </div>
+        <div class="space-y-3.5 text-[13px] text-[#1f2e28] leading-relaxed">
+          <div class="card p-4">
+            <p class="font-bold text-[#1f2e28] mb-1.5">내 폰에 앱처럼 설치하기 (중요!)</p>
+            <p class="text-[12px] text-[#9e2a3b] font-semibold mb-2">※ 카톡이나 카페 앱 안에서 바로 쓰지 마시고, 꼭 외부 브라우저로 열어주세요!</p>
+            <ul class="space-y-1.5 text-[12px] pl-4 list-disc">
+              <li><b>안드로이드:</b> 링크를 Chrome으로 열기 → 우측 상단 ⋮ → [홈 화면에 추가]</li>
+              <li><b>아이폰:</b> 링크를 Safari로 열기 → 하단 공유 버튼 → [홈 화면에 추가]</li>
+            </ul>
+          </div>
+          <div class="card p-4">
+            <p class="font-bold text-[#1f2e28] mb-2">▶ 주요 기능</p>
+            <ul class="space-y-2 text-[12px] pl-4 list-disc">
+              <li><b>육종가·장미위치 개수순 순환:</b> 미지정 항목을 포함한 전체 그룹을 개수순으로 순환 정렬합니다.</li>
+              <li><b>육종가 관리:</b> 기본 20개 프리셋 외 새 육종가 추가 및 중복 표기 합치기를 지원합니다.</li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" onclick="openSettingsModal()" class="w-full mt-4 py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">확인</button>
+      `);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `with_rose_backup_${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일을 저장했어요.');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.roses)) throw new Error('invalid');
+          db = {
+            roses: parsed.roses || [],
+            stars: parsed.stars || [],
+            wishes: parsed.wishes || [],
+            notes: parsed.notes || [],
+            groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS],
+            customBreeders: Array.isArray(parsed.customBreeders) ? parsed.customBreeders : [],
+            breederAliases: parsed.breederAliases && typeof parsed.breederAliases === 'object' ? parsed.breederAliases : {}
+          };
+          saveDB();
+          renderAll();
+          closeModal();
+          showToast('백업 데이터를 복원했어요.');
+        } catch (err) {
+          showToast('올바른 WITH ROSE 백업 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      openConfirmModal('저장된 모든 장미 기록이 삭제됩니다. 먼저 JSON 백업을 받으셨나요?', () => {
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        db = defaultDB();
+        memoryFallback = db;
+        renderAll();
+        showToast('데이터를 초기화했어요.');
+      });
+    }
+
+    const snowState = { canvas: null, ctx: null, particles: [], rafId: null, active: true, width: 0, height: 0 };
+    function createSnowParticle(randomY = true) {
+      const isSparkle = Math.random() < 0.25;
+      return {
+        x: Math.random() * (snowState.width || window.innerWidth),
+        y: randomY ? Math.random() * (snowState.height || window.innerHeight) : -12 - Math.random() * 24,
+        r: isSparkle ? 2.5 + Math.random() * 2.5 : 3.0 + Math.random() * 3.5,
+        speedY: isSparkle ? 0.45 + Math.random() * 0.65 : 0.6 + Math.random() * 1.1,
+        swayAmp: 0.35 + Math.random() * 0.9,
+        swaySpeed: 0.01 + Math.random() * 0.016,
+        phase: Math.random() * Math.PI * 2,
+        opacity: isSparkle ? 0.72 + Math.random() * 0.23 : 0.8 + Math.random() * 0.15,
+        sparkle: isSparkle
+      };
+    }
+    function resizeSnowCanvas() {
+      if (!snowState.canvas) return;
+      snowState.width = window.innerWidth;
+      snowState.height = window.innerHeight;
+      snowState.canvas.width = snowState.width;
+      snowState.canvas.height = snowState.height;
+      snowState.canvas.style.width = '100vw';
+      snowState.canvas.style.height = '100vh';
+      if (!snowState.particles.length) snowState.particles = Array.from({ length: 55 }, () => createSnowParticle(true));
+    }
+    function drawSnowFrame() {
+      if (!snowState.active || !snowState.ctx) { snowState.rafId = null; return; }
+      const ctx = snowState.ctx;
+      ctx.clearRect(0, 0, snowState.width, snowState.height);
+      for (let i = 0; i < snowState.particles.length; i++) {
+        const p = snowState.particles[i];
+        p.phase += p.swaySpeed; p.y += p.speedY; p.x += Math.sin(p.phase) * p.swayAmp;
+        if (p.y > snowState.height + 14) { snowState.particles[i] = createSnowParticle(false); continue; }
+        if (p.x < -14) p.x = snowState.width + 12;
+        if (p.x > snowState.width + 14) p.x = -12;
+        ctx.beginPath();
+        if (p.sparkle) {
+          const alpha = Math.max(0.45, p.opacity * (0.7 + 0.3 * Math.sin(p.phase * 2.5)));
+          ctx.fillStyle = `rgba(235, 195, 120, ${alpha.toFixed(2)})`;
+          ctx.shadowColor = 'rgba(212, 175, 140, 0.7)'; ctx.shadowBlur = 10;
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.shadowColor = 'rgba(212, 175, 140, 0.6)'; ctx.shadowBlur = 8;
+        }
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      snowState.rafId = window.requestAnimationFrame(drawSnowFrame);
+    }
+    function updateSnowVisibility(show) {
+      snowState.active = Boolean(show);
+      if (!snowState.canvas) return;
+      if (snowState.active) {
+        snowState.canvas.classList.remove('hidden'); resizeSnowCanvas();
+        if (!snowState.rafId) snowState.rafId = window.requestAnimationFrame(drawSnowFrame);
+      } else {
+        if (snowState.ctx) snowState.ctx.clearRect(0, 0, snowState.width, snowState.height);
+        snowState.canvas.classList.add('hidden');
+        if (snowState.rafId) { window.cancelAnimationFrame(snowState.rafId); snowState.rafId = null; }
+      }
+    }
+    function initSnowEffect() {
+      try {
+        snowState.canvas = document.getElementById('snow-canvas');
+        if (!snowState.canvas) return;
+        snowState.ctx = snowState.canvas.getContext('2d');
+        resizeSnowCanvas();
+        window.addEventListener('resize', () => { try { if (snowState.active) resizeSnowCanvas(); } catch (e) {} });
+        updateSnowVisibility(ui.tab === 'home');
+      } catch (e) {}
+    }
+    function initHeroImage() {
+      const heroImg = document.getElementById('hero-img');
+      const heroFallback = document.getElementById('hero-fallback');
+      if (!heroImg || !heroFallback) return;
+      heroImg.addEventListener('load', () => { heroImg.classList.remove('hidden'); heroFallback.classList.add('hidden'); });
+      heroImg.addEventListener('error', () => { heroImg.classList.add('hidden'); heroFallback.classList.remove('hidden'); });
+      if (heroImg.complete && heroImg.naturalWidth > 0) { heroImg.classList.remove('hidden'); heroFallback.classList.add('hidden'); }
+    }
+    function initApp() {
+      const shareBtn = document.getElementById('btn-open-share');
+      const settingsBtn = document.getElementById('btn-open-settings');
+      if (shareBtn) shareBtn.addEventListener('click', openShareModal);
+      if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
+      initHeroImage();
+      renderAll();
+      try { initSnowEffect(); } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
   </script>
 </body>
 </html>
