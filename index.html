@@ -383,7 +383,7 @@
             id="garden-search"
             type="text"
             oninput="renderGarden()"
-            placeholder="품종명, 영문명, 육종가, 장미위치, 평가 검색"
+            placeholder="품종명, 영문명, 육종가, 장미위치, 꽃, 수형, 평가 검색"
             class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#d5e2da] text-[13px] focus:outline-none focus:border-[#1f5c43]"
           />
         </div>
@@ -976,7 +976,7 @@
         if (!q) return true;
         const resolved = resolveBreeder(r.breeder);
         const groupText = (r.group || '').trim() || UNCLASSIFIED_LABEL;
-        const hay = [r.name, r.engName, r.breeder, resolved.label, r.origin, groupText, r.source, r.memo, r.scent]
+        const hay = [r.name, r.engName, r.breeder, resolved.label, r.origin, groupText, r.source, r.memo, r.scent, r.flower, r.growthForm]
           .filter(Boolean).join(' ').toLowerCase();
         return hay.includes(q);
       });
@@ -1066,6 +1066,8 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 ${r.scent ? `<span class="px-2 py-0.5 rounded-full bg-[#f9e6e9] text-[#9e2a3b] text-[10px] font-semibold">${escapeHtml(r.scent)}</span>` : ''}
+                ${r.flower ? `<span class="px-2 py-0.5 rounded-full bg-[#fff3e6] text-[#9a5b13] text-[10px] font-semibold">${escapeHtml(r.flower)}</span>` : ''}
+                ${r.growthForm ? `<span class="px-2 py-0.5 rounded-full bg-[#eef2ff] text-[#3730a3] text-[10px] font-semibold">${escapeHtml(r.growthForm)}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full bg-[#e2efe8] text-[#1f5c43] text-[10px] font-semibold">${escapeHtml(groupText)}</span>
                 <span class="text-[11px] text-[#586b62] truncate">${escapeHtml(breederText)} · ${escapeHtml(r.date || '미상')}</span>
               </div>
@@ -1179,9 +1181,26 @@
             `}
           </div>
 
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">꽃</label>
+              <input id="rose-flower" value="${escapeHtml(r?.flower || '')}" placeholder="예: 살몬핑크/대륜" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">수형</label>
+              <select id="rose-growth-form" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">
+                <option value="" ${!r?.growthForm ? 'selected' : ''}>지정 안 함</option>
+                <option value="넝쿨성" ${r?.growthForm === '넝쿨성' ? 'selected' : ''}>넝쿨성</option>
+                <option value="반넝쿨성" ${r?.growthForm === '반넝쿨성' ? 'selected' : ''}>반넝쿨성</option>
+                <option value="관목형" ${r?.growthForm === '관목형' ? 'selected' : ''}>관목형</option>
+                <option value="소형" ${r?.growthForm === '소형' ? 'selected' : ''}>소형</option>
+              </select>
+            </div>
+          </div>
+
           <div>
             <label class="block text-[12px] font-semibold text-[#1f2e28] mb-1">메모 / 입수 경로</label>
-            <textarea id="rose-memo" rows="2" placeholder="특징, 수형, 구매처 등" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(r?.memo || '')}</textarea>
+            <textarea id="rose-memo" rows="2" placeholder="특징, 구매처 등" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[13px]">${escapeHtml(r?.memo || '')}</textarea>
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-2">
@@ -1306,6 +1325,8 @@
         date: document.getElementById('rose-date').value || todayStr(),
         group: document.getElementById('rose-group').value,
         scent: document.getElementById('rose-scent').value,
+        flower: (document.getElementById('rose-flower')?.value || '').trim(),
+        growthForm: document.getElementById('rose-growth-form')?.value || '',
         rating: Number(document.getElementById('rose-rating').value || 5),
         memo: document.getElementById('rose-memo').value.trim(),
         photo: document.getElementById('rose-photo-data').value || '',
@@ -1434,6 +1455,8 @@
         ['장미위치', s.group || '지정 안 함'],
         ['입수 경로', s.source || '-'],
         ['향기', s.scent || '표시 안 함'],
+        ['꽃', s.flower || '-'],
+        ['수형', s.growthForm || '지정 안 함'],
         ['만족도', ratingStars]
       ];
       const rowsHtml = rows.map(([k, v]) => `
@@ -1625,6 +1648,8 @@
         rating: 5,
         breeder: UNCLASSIFIED_LABEL,
         scent: '',
+        flower: '',
+        growthForm: '',
         group: ''
       });
       db.wishes = db.wishes.filter(x => x.id !== id);
@@ -1821,12 +1846,18 @@
 
     function openGroupManagerModal(returnRoseId = '') {
       const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
-      const listHtml = customGroups.map(g => {
+      const listHtml = customGroups.map((g, idx) => {
         const count = db.roses.filter(r => r.group === g).length;
+        const isFirst = idx === 0;
+        const isLast = idx === customGroups.length - 1;
         return `
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#d5e2da]">
-            <div class="text-[13px] font-medium text-[#1f2e28] truncate">${escapeHtml(g)} <span class="text-[11px] text-[#586b62]">(${count}주)</span></div>
-            <button type="button" onclick="deleteGroupFromManager('${escapeHtml(g)}', '${returnRoseId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
+            <div class="text-[13px] font-medium text-[#1f2e28] truncate flex-1 min-w-0">${escapeHtml(g)} <span class="text-[11px] text-[#586b62]">(${count}주)</span></div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="moveGroupInManager(${idx}, -1, '${returnRoseId}')" ${isFirst ? 'disabled' : ''} class="px-2 py-1 rounded-lg border text-[11px] font-bold ${isFirst ? 'bg-[#f4f7f5] border-[#d5e2da] text-[#b4c2ba] cursor-not-allowed' : 'bg-[#f4f7f5] border-[#d5e2da] text-[#1f5c43] active:scale-95 transition'}" aria-label="위로 이동">▲</button>
+              <button type="button" onclick="moveGroupInManager(${idx}, 1, '${returnRoseId}')" ${isLast ? 'disabled' : ''} class="px-2 py-1 rounded-lg border text-[11px] font-bold ${isLast ? 'bg-[#f4f7f5] border-[#d5e2da] text-[#b4c2ba] cursor-not-allowed' : 'bg-[#f4f7f5] border-[#d5e2da] text-[#1f5c43] active:scale-95 transition'}" aria-label="아래로 이동">▼</button>
+              <button type="button" onclick="deleteGroupFromManager('${escapeHtml(g)}', '${returnRoseId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f1] border border-[#f2d0d4] text-[11px] font-semibold text-[#9e2a3b]">삭제</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1848,6 +1879,18 @@
         </div>
         <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
       `);
+    }
+
+    function moveGroupInManager(idx, dir, returnRoseId) {
+      const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= customGroups.length) return;
+      const temp = customGroups[idx];
+      customGroups[idx] = customGroups[targetIdx];
+      customGroups[targetIdx] = temp;
+      db.groups = customGroups;
+      saveDB();
+      openGroupManagerModal(returnRoseId);
     }
 
     function addGroupFromManager(returnRoseId) {
