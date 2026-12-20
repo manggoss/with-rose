@@ -8,6 +8,7 @@
   <link rel="apple-touch-icon" href="./icon-512.png" />
   <meta name="theme-color" content="#8f2d3b" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -129,7 +130,7 @@
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
-      z-index: 1200;
+      z-index: 1400;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       white-space: nowrap;
       pointer-events: none;
@@ -142,6 +143,17 @@
       height: 100vh;
       pointer-events: none !important;
       z-index: 40;
+    }
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 22, 18, 0.92);
+      z-index: 1300;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      touch-action: pan-y;
     }
     .hidden { display: none !important; }
   </style>
@@ -395,7 +407,6 @@
           <button type="button" data-filter="multi" onclick="setGardenFilter('multi')" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full border text-[12px] font-medium chip-idle">2주 이상 보유</button>
         </div>
 
-        <!-- 2x2 정렬 버튼 (육종가·장미위치는 미지정 포함 개수순 순환 지원) -->
         <div class="grid grid-cols-2 gap-2 mb-2">
           <button type="button" data-sort="name" onclick="setGardenSort('name')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-active-rose">이름순 ▲</button>
           <button type="button" data-sort="date" onclick="setGardenSort('date')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">만난날</button>
@@ -403,7 +414,6 @@
           <button type="button" data-sort="group" onclick="setGardenSort('group')" class="sort-btn py-2 rounded-xl border text-[12px] font-semibold chip-idle">장미위치</button>
         </div>
 
-        <!-- 지금순번(수량) · 다음순번(수량) + 리셋 버튼 -->
         <div id="rotation-chip-bar" class="hidden mb-3">
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f9e6e9] border border-[#e3b8c0]">
             <span id="rotation-status-text" class="text-[11px] font-semibold text-[#741c29] leading-snug"></span>
@@ -535,11 +545,15 @@
   </div>
 
   <div id="modal-root"></div>
+  <div id="lightbox-root"></div>
   <div id="toast" class="toast hidden"></div>
 
   <script>
     const APP_SHARE_URL = 'https://manggoss.github.io/with-rose/';
     const STORAGE_KEY = 'with_rose_pwa_db_v1';
+    const PHOTO_DB_NAME = 'with_rose_photos_db_v1';
+    const PHOTO_STORE_NAME = 'photos';
+    const MAX_PHOTOS_PER_ROSE = 5;
     const DEFAULT_GROUPS = ['실내 화분', '베란다', '정원1구역', '정원2구역', '정원3구역'];
     const UNCLASSIFIED_LABEL = '미지정';
 
@@ -568,6 +582,8 @@
 
     let memoryFallback = null;
     let toastTimer = null;
+    let photoDbInstance = null;
+    const photoCache = new Map(); // photoId -> dataUrl (in-memory for instant sync rendering)
 
     const ui = {
       tab: 'home',
@@ -583,8 +599,133 @@
       noteTab: 'care',
       careFilter: '전체',
       selectedGroupsInModal: ['모든 장미'],
-      selectedRoseIdsInModal: []
+      selectedRoseIdsInModal: [],
+      draftPhotos: [], // [{ id, dataUrl }]
+      draftCoverId: '',
+      lightbox: null // { items: [{id, dataUrl}], index, mode: 'draft'|'rose', roseId }
     };
+
+    // ==================== IndexedDB 사진 저장소 ====================
+    function openPhotoDB() {
+      if (photoDbInstance) return Promise.resolve(photoDbInstance);
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = window.indexedDB.open(PHOTO_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(PHOTO_STORE_NAME)) {
+            idb.createObjectStore(PHOTO_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          photoDbInstance = e.target.result;
+          resolve(photoDbInstance);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutPhoto(id, dataUrl) {
+      photoCache.set(id, dataUrl);
+      try {
+        const idb = await openPhotoDB();
+        return await new Promise((resolve, reject) => {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).put(dataUrl, id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function idbDeletePhoto(id) {
+      photoCache.delete(id);
+      try {
+        const idb = await openPhotoDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function idbGetAllPhotos() {
+      const result = {};
+      try {
+        const idb = await openPhotoDB();
+        await new Promise((resolve) => {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(PHOTO_STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              result[cursor.key] = cursor.value;
+              photoCache.set(cursor.key, cursor.value);
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        });
+      } catch (e) {}
+      return result;
+    }
+
+    async function idbClearPhotos() {
+      photoCache.clear();
+      try {
+        const idb = await openPhotoDB();
+        await new Promise((resolve) => {
+          const tx = idb.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    // 기존 r.photo (Base64) -> IndexedDB 자동 마이그레이션
+    async function migrateLegacyPhotosIfNeeded() {
+      let changed = false;
+      for (const r of db.roses) {
+        if (!Array.isArray(r.photoIds)) r.photoIds = [];
+        if (r.photo && r.photo.startsWith('data:image')) {
+          const pid = 'ph_' + uid();
+          await idbPutPhoto(pid, r.photo);
+          if (!r.photoIds.includes(pid)) r.photoIds.unshift(pid);
+          if (!r.coverPhotoId) r.coverPhotoId = pid;
+          r.photo = '';
+          changed = true;
+        }
+        if (r.photoIds.length && (!r.coverPhotoId || !r.photoIds.includes(r.coverPhotoId))) {
+          r.coverPhotoId = r.photoIds[0];
+          changed = true;
+        }
+      }
+      if (changed) saveDB();
+    }
+
+    function getRoseCoverDataUrl(r) {
+      if (!r) return '';
+      if (Array.isArray(r.photoIds) && r.photoIds.length) {
+        const coverId = r.coverPhotoId && r.photoIds.includes(r.coverPhotoId) ? r.coverPhotoId : r.photoIds[0];
+        const cached = photoCache.get(coverId);
+        if (cached) return cached;
+      }
+      return r.photo || '';
+    }
+
+    function roseHasPhoto(r) {
+      return (Array.isArray(r.photoIds) && r.photoIds.length > 0) || Boolean(r.photo);
+    }
 
     function uid() {
       return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -715,7 +856,11 @@
 
     function saveDB() {
       memoryFallback = db;
-      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('저장 공간이 부족해요. 불필요한 데이터를 정리하거나 백업해 주세요.');
+      }
     }
 
     function showToast(msg) {
@@ -791,6 +936,9 @@
       ui.tab = 'garden';
       ui.gardenSubView = view;
       ui.editingRoseId = editId;
+      if (view === 'add') {
+        initDraftPhotosForRose(editId);
+      }
       ['home', 'garden', 'wishlist', 'note'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== 'garden');
@@ -799,6 +947,26 @@
       if (typeof updateSnowVisibility === 'function') updateSnowVisibility(false);
       renderGardenSubView();
       renderAll();
+    }
+
+    function initDraftPhotosForRose(editId) {
+      const r = editId ? db.roses.find(x => x.id === editId) : null;
+      ui.draftPhotos = [];
+      ui.draftCoverId = '';
+      if (!r) return;
+      const ids = Array.isArray(r.photoIds) ? r.photoIds : [];
+      ids.forEach(pid => {
+        const dataUrl = photoCache.get(pid);
+        if (dataUrl) ui.draftPhotos.push({ id: pid, dataUrl });
+      });
+      if (!ui.draftPhotos.length && r.photo) {
+        ui.draftPhotos.push({ id: 'legacy_' + uid(), dataUrl: r.photo });
+      }
+      if (ui.draftPhotos.length) {
+        ui.draftCoverId = r.coverPhotoId && ui.draftPhotos.some(p => p.id === r.coverPhotoId)
+          ? r.coverPhotoId
+          : ui.draftPhotos[0].id;
+      }
     }
 
     function backToGardenHub() {
@@ -827,7 +995,7 @@
     function renderAll() {
       renderHome();
       renderGarden();
-      renderGardenSubView();
+      if (ui.gardenSubView === 'stars') renderStarsInPage();
       renderWishlist();
       renderNotes();
     }
@@ -905,12 +1073,6 @@
       renderGarden();
     }
 
-    function jumpRotationGroup(type, key) {
-      ui.gardenSort = type;
-      ui.activeRotationFocus = `${type}:${key}`;
-      renderGarden();
-    }
-
     function renderGardenSortButtons() {
       const labels = {
         name: '이름순' + (ui.gardenSort === 'name' ? (ui.gardenSortDir === 'asc' ? ' ▲' : ' ▼') : ''),
@@ -928,7 +1090,6 @@
       });
     }
 
-    // 미지정 항목도 개수순 순환 및 정렬에 포함
     function buildFrequencyOrder(items, getKeyFn, offset = 0) {
       const counts = new Map();
       const labels = new Map();
@@ -968,7 +1129,7 @@
       const q = (document.getElementById('garden-search')?.value || '').trim().toLowerCase();
       let items = db.roses.filter(r => {
         if (ui.gardenFilter === 'unknown' && !r.isUnknown && (r.name || '').trim() !== '무명') return false;
-        if (ui.gardenFilter === 'photo' && !r.photo) return false;
+        if (ui.gardenFilter === 'photo' && !roseHasPhoto(r)) return false;
         if (ui.gardenFilter === 'multi') {
           const key = (r.name || '미상').trim().toLowerCase();
           if ((varietyCounts[key] || 0) < 2) return false;
@@ -1010,7 +1171,6 @@
           return (a.label || a.name || '').localeCompare(b.label || b.name || '', 'ko');
         });
 
-        // 버튼 아래 지금순번(수량) · 다음순번(수량) + 리셋 버튼 표시
         if (chipBar && statusTextEl) {
           if (ordered.length > 0) {
             const cur = ordered[0];
@@ -1051,14 +1211,22 @@
         const breederInfo = resolveBreeder(r.breeder);
         const breederText = breederInfo.isUnclassified ? (r.breeder ? `${r.breeder} (${UNCLASSIFIED_LABEL})` : UNCLASSIFIED_LABEL) : breederInfo.label;
         const groupText = (r.group || '').trim() || UNCLASSIFIED_LABEL;
+        const coverUrl = getRoseCoverDataUrl(r);
+        const photoCount = Array.isArray(r.photoIds) && r.photoIds.length ? r.photoIds.length : (r.photo ? 1 : 0);
+
         return `
           <div class="card p-3.5 flex items-center gap-3">
-            <div class="w-16 h-16 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
-              ${r.photo
-                ? `<img src="${escapeHtml(r.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`
+            <button
+              type="button"
+              onclick="${photoCount ? `openRoseLightbox('${r.id}')` : `openGardenSubView('add', '${r.id}')`}"
+              class="relative w-16 h-16 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center active:scale-95 transition"
+            >
+              ${coverUrl
+                ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(displayName)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />`
                 : `<span class="text-[26px]">🌹</span>`
               }
-            </div>
+              ${photoCount > 1 ? `<span class="absolute bottom-0.5 right-0.5 px-1.5 py-0.2 rounded-full bg-black/65 text-white text-[9px] font-bold">${photoCount}</span>` : ''}
+            </button>
             <div class="flex-1 min-w-0">
               <div class="flex items-start justify-between gap-2">
                 <div class="font-bold text-[15px] text-[#1f2e28] truncate">${escapeHtml(displayName)}</div>
@@ -1084,6 +1252,235 @@
       }).join('');
     }
 
+    // ==================== 5장 사진 갤러리 UI (등록/수정 폼) ====================
+    function renderDraftPhotoStrip() {
+      const box = document.getElementById('rose-photo-strip');
+      if (!box) return;
+      const thumbs = ui.draftPhotos.map((p, idx) => {
+        const isCover = p.id === ui.draftCoverId || (idx === 0 && !ui.draftCoverId);
+        return `
+          <div class="relative w-16 h-16 rounded-2xl overflow-hidden shrink-0 border-2 ${isCover ? 'border-[#b88b3a]' : 'border-[#d5e2da]'} bg-[#f9e6e9]">
+            <img src="${escapeHtml(p.dataUrl)}" onclick="openDraftLightbox(${idx})" class="w-full h-full object-cover cursor-pointer" alt="사진 ${idx + 1}" />
+            <button
+              type="button"
+              onclick="event.stopPropagation(); setDraftCover('${p.id}')"
+              class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] leading-none shadow ${isCover ? 'bg-[#b88b3a] text-white' : 'bg-black/45 text-white/85'}"
+              title="대표 사진으로 지정"
+            >★</button>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); removeDraftPhoto('${p.id}')"
+              class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/55 text-white flex items-center justify-center text-[12px] leading-none shadow"
+              title="사진 삭제"
+            >×</button>
+          </div>
+        `;
+      }).join('');
+
+      const addBtn = ui.draftPhotos.length < MAX_PHOTOS_PER_ROSE ? `
+        <label class="w-16 h-16 rounded-2xl bg-[#f4f7f5] border border-dashed border-[#9e2a3b] flex flex-col items-center justify-center shrink-0 cursor-pointer text-[#9e2a3b] active:scale-95 transition">
+          <span class="text-[20px] leading-none font-light">+</span>
+          <span class="text-[9px] font-semibold mt-0.5">${ui.draftPhotos.length}/${MAX_PHOTOS_PER_ROSE}</span>
+          <input type="file" accept="image/*" multiple class="hidden" onchange="handleRosePhotosUpload(event)" />
+        </label>
+      ` : '';
+
+      box.innerHTML = thumbs + addBtn;
+    }
+
+    function setDraftCover(photoId) {
+      ui.draftCoverId = photoId;
+      renderDraftPhotoStrip();
+      showToast('대표 사진을 변경했어요.');
+    }
+
+    function removeDraftPhoto(photoId) {
+      ui.draftPhotos = ui.draftPhotos.filter(p => p.id !== photoId);
+      if (ui.draftCoverId === photoId) {
+        ui.draftCoverId = ui.draftPhotos[0]?.id || '';
+      }
+      renderDraftPhotoStrip();
+    }
+
+    function compressImageFile(file, maxSize = 1280, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) { height = Math.round(height * maxSize / width); width = maxSize; }
+              else { width = Math.round(width * maxSize / height); height = maxSize; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleRosePhotosUpload(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+      const remain = MAX_PHOTOS_PER_ROSE - ui.draftPhotos.length;
+      if (remain <= 0) {
+        showToast(`사진은 최대 ${MAX_PHOTOS_PER_ROSE}장까지 넣을 수 있어요.`);
+        return;
+      }
+      const targetFiles = files.slice(0, remain);
+      for (const file of targetFiles) {
+        try {
+          const dataUrl = await compressImageFile(file, 1280, 0.72);
+          const pid = 'ph_' + uid();
+          ui.draftPhotos.push({ id: pid, dataUrl });
+          if (!ui.draftCoverId) ui.draftCoverId = pid;
+        } catch (e) {}
+      }
+      if (files.length > remain) {
+        showToast(`최대 ${MAX_PHOTOS_PER_ROSE}장까지만 추가됐어요.`);
+      }
+      renderDraftPhotoStrip();
+    }
+
+    // ==================== 확대 뷰어 (라이트박스 + 스와이프) ====================
+    function openDraftLightbox(index = 0) {
+      if (!ui.draftPhotos.length) return;
+      ui.lightbox = {
+        mode: 'draft',
+        roseId: ui.editingRoseId,
+        items: ui.draftPhotos.map(p => ({ id: p.id, dataUrl: p.dataUrl })),
+        coverId: ui.draftCoverId,
+        index
+      };
+      renderLightbox();
+    }
+
+    function openRoseLightbox(roseId, index = 0) {
+      const r = db.roses.find(x => x.id === roseId);
+      if (!r) return;
+      const items = [];
+      if (Array.isArray(r.photoIds)) {
+        r.photoIds.forEach(pid => {
+          const dataUrl = photoCache.get(pid);
+          if (dataUrl) items.push({ id: pid, dataUrl });
+        });
+      }
+      if (!items.length && r.photo) items.push({ id: 'legacy', dataUrl: r.photo });
+      if (!items.length) return;
+      ui.lightbox = {
+        mode: 'rose',
+        roseId,
+        items,
+        coverId: r.coverPhotoId || items[0].id,
+        index: Math.min(index, items.length - 1)
+      };
+      renderLightbox();
+    }
+
+    function closeLightbox() {
+      ui.lightbox = null;
+      const root = document.getElementById('lightbox-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function stepLightbox(dir) {
+      if (!ui.lightbox || ui.lightbox.items.length < 2) return;
+      const len = ui.lightbox.items.length;
+      ui.lightbox.index = (ui.lightbox.index + dir + len) % len;
+      renderLightbox();
+    }
+
+    function setCoverFromLightbox() {
+      if (!ui.lightbox) return;
+      const cur = ui.lightbox.items[ui.lightbox.index];
+      if (!cur) return;
+      ui.lightbox.coverId = cur.id;
+      if (ui.lightbox.mode === 'draft') {
+        ui.draftCoverId = cur.id;
+        renderDraftPhotoStrip();
+      } else {
+        const r = db.roses.find(x => x.id === ui.lightbox.roseId);
+        if (r) {
+          r.coverPhotoId = cur.id;
+          saveDB();
+          renderGarden();
+        }
+      }
+      showToast('대표 사진으로 설정했어요.');
+      renderLightbox();
+    }
+
+    async function deleteFromLightbox() {
+      if (!ui.lightbox) return;
+      const cur = ui.lightbox.items[ui.lightbox.index];
+      if (!cur) return;
+      if (ui.lightbox.mode === 'draft') {
+        removeDraftPhoto(cur.id);
+        ui.lightbox.items = ui.draftPhotos.map(p => ({ id: p.id, dataUrl: p.dataUrl }));
+        ui.lightbox.coverId = ui.draftCoverId;
+      } else {
+        const r = db.roses.find(x => x.id === ui.lightbox.roseId);
+        if (r && Array.isArray(r.photoIds)) {
+          r.photoIds = r.photoIds.filter(id => id !== cur.id);
+          await idbDeletePhoto(cur.id);
+          if (r.coverPhotoId === cur.id) r.coverPhotoId = r.photoIds[0] || '';
+          saveDB();
+          renderGarden();
+        }
+        ui.lightbox.items = ui.lightbox.items.filter(x => x.id !== cur.id);
+        ui.lightbox.coverId = r?.coverPhotoId || ui.lightbox.items[0]?.id || '';
+      }
+      if (!ui.lightbox.items.length) {
+        closeLightbox();
+        return;
+      }
+      if (ui.lightbox.index >= ui.lightbox.items.length) ui.lightbox.index = ui.lightbox.items.length - 1;
+      renderLightbox();
+    }
+
+    let lbTouchStartX = 0;
+    function renderLightbox() {
+      const root = document.getElementById('lightbox-root');
+      if (!root || !ui.lightbox) return;
+      const { items, index, coverId } = ui.lightbox;
+      const cur = items[index];
+      const isCover = cur.id === coverId;
+
+      root.innerHTML = `
+        <div
+          class="lightbox-overlay"
+          ontouchstart="lbTouchStartX = event.touches[0].clientX"
+          ontouchend="const dx = event.changedTouches[0].clientX - lbTouchStartX; if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);"
+        >
+          <div class="flex items-center justify-between text-white">
+            <span class="text-[13px] font-semibold">${index + 1} / ${items.length}</span>
+            <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/15 text-[20px] flex items-center justify-center">×</button>
+          </div>
+          <div class="relative flex-1 flex items-center justify-center my-3 overflow-hidden" onclick="if(event.target===this) closeLightbox()">
+            ${items.length > 1 ? `<button type="button" onclick="stepLightbox(-1)" class="absolute left-1 z-10 w-10 h-10 rounded-full bg-black/45 text-white text-[20px] flex items-center justify-center">‹</button>` : ''}
+            <img src="${escapeHtml(cur.dataUrl)}" class="max-w-full max-h-[72dvh] rounded-2xl object-contain shadow-2xl" alt="장미 사진 확대" />
+            ${items.length > 1 ? `<button type="button" onclick="stepLightbox(1)" class="absolute right-1 z-10 w-10 h-10 rounded-full bg-black/45 text-white text-[20px] flex items-center justify-center">›</button>` : ''}
+          </div>
+          <div class="flex items-center justify-center gap-2.5 pb-2">
+            <button type="button" onclick="setCoverFromLightbox()" class="px-4 py-2.5 rounded-xl text-[13px] font-semibold ${isCover ? 'bg-[#b88b3a] text-white' : 'bg-white/15 text-white border border-white/25'}">
+              ${isCover ? '★ 대표 사진' : '☆ 대표로 설정'}
+            </button>
+            <button type="button" onclick="deleteFromLightbox()" class="px-4 py-2.5 rounded-xl bg-[#9e2a3b] text-white text-[13px] font-semibold">삭제</button>
+          </div>
+        </div>
+      `;
+    }
+
     function buildRoseFormHtml(r) {
       const groupOptions = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미').map(g =>
         `<option value="${escapeHtml(g)}" ${(r?.group === g) ? 'selected' : ''}>${escapeHtml(g)}</option>`
@@ -1095,15 +1492,12 @@
 
       return `
         <form onsubmit="saveRose(event, '${r ? r.id : ''}')" class="space-y-3">
-          <div class="flex items-center gap-3">
-            <div id="rose-photo-preview" class="w-16 h-16 rounded-2xl bg-[#f9e6e9] border border-dashed border-[#9e2a3b] overflow-hidden flex items-center justify-center shrink-0">
-              ${r?.photo ? `<img src="${escapeHtml(r.photo)}" class="w-full h-full object-cover" />` : `<span class="text-[24px]">🌹</span>`}
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[12px] font-semibold text-[#1f2e28]">사진 (최대 ${MAX_PHOTOS_PER_ROSE}장 · ★ 대표 사진)</label>
+              <span class="text-[10px] text-[#586b62]">눌러서 크게 보기</span>
             </div>
-            <label class="px-3.5 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] cursor-pointer">
-              사진 첨부 (선택)
-              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'rose-photo-data', 'rose-photo-preview')" />
-            </label>
-            <input type="hidden" id="rose-photo-data" value="${escapeHtml(r?.photo || '')}" />
+            <div id="rose-photo-strip" class="flex items-center gap-2 overflow-x-auto hide-scroll pb-1"></div>
           </div>
 
           <div>
@@ -1311,12 +1705,22 @@
       const r = editId ? db.roses.find(x => x.id === editId) : null;
       if (titleEl) titleEl.textContent = r ? '장미 수정' : '장미 추가';
       container.innerHTML = buildRoseFormHtml(r);
+      renderDraftPhotoStrip();
     }
 
-    function saveRose(e, id) {
+    async function saveRose(e, id) {
       e.preventDefault();
       const name = document.getElementById('rose-name').value.trim();
       if (!name) return;
+
+      // IndexedDB에 사진 저장
+      const photoIds = [];
+      for (const p of ui.draftPhotos) {
+        await idbPutPhoto(p.id, p.dataUrl);
+        photoIds.push(p.id);
+      }
+      const coverPhotoId = photoIds.includes(ui.draftCoverId) ? ui.draftCoverId : (photoIds[0] || '');
+
       const breederRaw = document.getElementById('rose-breeder').value.trim();
       const breederResolved = resolveBreeder(breederRaw);
       const base = {
@@ -1329,13 +1733,19 @@
         growthForm: document.getElementById('rose-growth-form')?.value || '',
         rating: Number(document.getElementById('rose-rating').value || 5),
         memo: document.getElementById('rose-memo').value.trim(),
-        photo: document.getElementById('rose-photo-data').value || '',
+        photo: '',
+        photoIds,
+        coverPhotoId,
         isUnknown: name === '무명' || name.includes('미상')
       };
 
       if (id) {
         const idx = db.roses.findIndex(x => x.id === id);
         if (idx >= 0) {
+          const oldIds = Array.isArray(db.roses[idx].photoIds) ? db.roses[idx].photoIds : [];
+          for (const oid of oldIds) {
+            if (!photoIds.includes(oid)) await idbDeletePhoto(oid);
+          }
           db.roses[idx] = {
             ...db.roses[idx],
             ...base,
@@ -1351,6 +1761,7 @@
           db.roses.push({
             id: uid(),
             ...base,
+            photoIds: [...photoIds],
             label: (qty > 1 || existingSame > 0) ? `${name} #${num}` : name
           });
         }
@@ -1359,11 +1770,16 @@
       saveDB();
       ui.gardenSubView = 'list';
       ui.editingRoseId = null;
+      renderGardenSubView();
       renderAll();
     }
 
     function deleteRose(id) {
-      openConfirmModal('이 장미 카드를 삭제할까요?', () => {
+      openConfirmModal('이 장미 카드를 삭제할까요?', async () => {
+        const target = db.roses.find(r => r.id === id);
+        if (target && Array.isArray(target.photoIds)) {
+          for (const pid of target.photoIds) await idbDeletePhoto(pid);
+        }
         db.roses = db.roses.filter(r => r.id !== id);
         saveDB();
         renderAll();
@@ -1442,6 +1858,7 @@
       const s = db.stars.find(x => x.id === id);
       if (!s) return;
       const displayName = s.label || s.name || '무명';
+      const coverUrl = getRoseCoverDataUrl(s);
       const ratingStars = s.rating ? '★'.repeat(Number(s.rating)) + ` (${s.rating}점)` : '미기록';
       const rows = [
         ['품종명', s.name || '무명'],
@@ -1474,7 +1891,7 @@
         <div class="card p-4 space-y-3">
           <div class="flex items-center gap-3">
             <div class="w-20 h-20 shrink-0 rounded-2xl bg-[#e2efe8] border border-[#d5e2da] overflow-hidden flex items-center justify-center">
-              ${s.photo ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />` : `<span class="text-[30px]">🌹</span>`}
+              ${coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />` : `<span class="text-[30px]">🌹</span>`}
             </div>
             <div class="min-w-0">
               <div class="font-bold text-[17px] text-[#1f2e28] break-words">${escapeHtml(displayName)}</div>
@@ -1635,16 +2052,26 @@
       showToast(id ? '수정했어요.' : '위시리스트에 담았어요.');
     }
 
-    function moveWishToGarden(id) {
+    async function moveWishToGarden(id) {
       const w = db.wishes.find(x => x.id === id);
       if (!w) return;
+      const photoIds = [];
+      let coverPhotoId = '';
+      if (w.photo && w.photo.startsWith('data:image')) {
+        const pid = 'ph_' + uid();
+        await idbPutPhoto(pid, w.photo);
+        photoIds.push(pid);
+        coverPhotoId = pid;
+      }
       db.roses.push({
         id: uid(),
         name: w.name,
         label: w.name,
         date: todayStr(),
         memo: w.note || '',
-        photo: w.photo || '',
+        photo: '',
+        photoIds,
+        coverPhotoId,
         rating: 5,
         breeder: UNCLASSIFIED_LABEL,
         scent: '',
@@ -2019,30 +2446,12 @@
     function handlePhotoUpload(event, hiddenId, previewId) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const max = 480;
-          let { width, height } = img;
-          if (width > max || height > max) {
-            if (width >= height) { height = Math.round(height * max / width); width = max; }
-            else { width = Math.round(width * max / height); height = max; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          const h = document.getElementById(hiddenId);
-          if (h) h.value = dataUrl;
-          const p = document.getElementById(previewId);
-          if (p) p.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      compressImageFile(file, 480, 0.72).then(dataUrl => {
+        const h = document.getElementById(hiddenId);
+        if (h) h.value = dataUrl;
+        const p = document.getElementById(previewId);
+        if (p) p.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+      }).catch(() => {});
     }
 
     function openShareModal() {
@@ -2095,6 +2504,7 @@
       copyShareLink();
     }
 
+    // ==================== 설정 모달 (백업/복원 버튼 2개) ====================
     function openSettingsModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4 shrink-0">
@@ -2104,12 +2514,12 @@
         <div class="space-y-3.5 flex-1 overflow-y-auto pr-0.5">
           <div class="card p-4 space-y-2.5">
             <div class="text-[14px] font-bold text-[#1f2e28]">데이터 관리 (내 폰 단독 저장)</div>
-            <p class="text-[12px] text-[#586b62] leading-relaxed">모든 기록은 본인 휴대폰에만 저장됩니다. 기기를 변경하거나 데이터를 지우기 전에 반드시 백업해 주세요.</p>
+            <p class="text-[12px] text-[#586b62] leading-relaxed">모든 기록과 사진은 본인 휴대폰에만 저장됩니다. 백업 파일 1개(.zip)로 텍스트와 사진을 함께 보관하고, 예전 JSON 백업 파일도 자동으로 복원됩니다.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="exportJSON()" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold active:scale-95 transition">JSON 백업</button>
+              <button type="button" onclick="exportBackupZip()" class="py-2.5 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold active:scale-95 transition">백업</button>
               <label class="py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[#1f2e28] text-[13px] font-semibold text-center cursor-pointer active:scale-95 transition">
-                JSON 복원
-                <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+                복원
+                <input type="file" accept=".zip,.json,application/zip,application/json" class="hidden" onchange="importBackupFile(event)" />
               </label>
             </div>
             <button type="button" onclick="resetAllData()" class="w-full py-2 rounded-xl bg-[#fdf0f1] border border-[#f2d0d4] text-[#9e2a3b] text-[12px] font-semibold">전체 데이터 초기화</button>
@@ -2166,8 +2576,8 @@
           <div class="card p-4">
             <p class="font-bold text-[#1f2e28] mb-2">▶ 주요 기능</p>
             <ul class="space-y-2 text-[12px] pl-4 list-disc">
-              <li><b>육종가·장미위치 개수순 순환:</b> 미지정 항목을 포함한 전체 그룹을 개수순으로 순환 정렬합니다.</li>
-              <li><b>육종가 관리:</b> 기본 20개 프리셋 외 새 육종가 추가 및 중복 표기 합치기를 지원합니다.</li>
+              <li><b>품종당 사진 최대 5장:</b> 별표(★)가 켜진 사진이 목록 대표 이미지로 보이고, 사진을 누르면 크게 보면서 좌우로 넘길 수 있어요.</li>
+              <li><b>통합 백업·복원:</b> [백업]을 누르면 텍스트와 사진이 .zip 파일 1개로 저장되며, [복원]은 .zip과 예전 .json 파일을 모두 지원합니다.</li>
             </ul>
           </div>
         </div>
@@ -2175,22 +2585,94 @@
       `);
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `with_rose_backup_${todayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON 백업 파일을 저장했어요.');
+    // ==================== 통합 ZIP 백업 / 자동 판별 복원 ====================
+    async function exportBackupZip() {
+      if (typeof JSZip === 'undefined') {
+        showToast('백업 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+        return;
+      }
+      showToast('백업 파일(.zip)을 준비 중입니다...');
+      try {
+        const zip = new JSZip();
+        zip.file('data.json', JSON.stringify(db, null, 2));
+        const allPhotos = await idbGetAllPhotos();
+        const photosFolder = zip.folder('photos');
+        for (const [id, dataUrl] of Object.entries(allPhotos)) {
+          if (typeof dataUrl === 'string' && dataUrl.includes(',')) {
+            const base64 = dataUrl.split(',')[1];
+            photosFolder.file(`${id}.jpg`, base64, { base64: true });
+          }
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `with_rose_backup_${todayStr()}.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('통합 백업(.zip)을 저장했어요.');
+      } catch (e) {
+        showToast('백업 파일 생성 중 오류가 발생했어요.');
+      }
     }
 
-    function importJSON(e) {
+    async function importBackupFile(e) {
       const file = e.target.files?.[0];
+      e.target.value = '';
       if (!file) return;
+
+      const fileName = (file.name || '').toLowerCase();
+      if (fileName.endsWith('.zip')) {
+        if (typeof JSZip === 'undefined') {
+          showToast('복원 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+          return;
+        }
+        try {
+          showToast('백업 파일(.zip)을 복원 중입니다...');
+          const zip = await JSZip.loadAsync(file);
+          const dataFile = zip.file('data.json');
+          if (!dataFile) throw new Error('missing data.json');
+          const text = await dataFile.async('string');
+          const parsed = JSON.parse(text);
+          if (!Array.isArray(parsed.roses)) throw new Error('invalid');
+
+          await idbClearPhotos();
+          const photosFolder = zip.folder('photos');
+          if (photosFolder) {
+            const entries = [];
+            photosFolder.forEach((relPath, zipEntry) => {
+              if (!zipEntry.dir) entries.push({ relPath, zipEntry });
+            });
+            for (const { relPath, zipEntry } of entries) {
+              const b64 = await zipEntry.async('base64');
+              const photoId = relPath.replace(/\.[^.]+$/, '');
+              await idbPutPhoto(photoId, `data:image/jpeg;base64,${b64}`);
+            }
+          }
+
+          db = {
+            roses: parsed.roses || [],
+            stars: parsed.stars || [],
+            wishes: parsed.wishes || [],
+            notes: parsed.notes || [],
+            groups: Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [...DEFAULT_GROUPS],
+            customBreeders: Array.isArray(parsed.customBreeders) ? parsed.customBreeders : [],
+            breederAliases: parsed.breederAliases && typeof parsed.breederAliases === 'object' ? parsed.breederAliases : {}
+          };
+          await migrateLegacyPhotosIfNeeded();
+          saveDB();
+          renderAll();
+          closeModal();
+          showToast('통합 백업(.zip)을 복원했어요.');
+        } catch (err) {
+          showToast('올바른 WITH ROSE 백업(.zip) 파일이 아닙니다.');
+        }
+        return;
+      }
+
+      // 예전 JSON 백업 호환 (사진 포함 시 IndexedDB로 자동 이관, 없으면 기존 사진 유지)
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!Array.isArray(parsed.roses)) throw new Error('invalid');
@@ -2203,10 +2685,11 @@
             customBreeders: Array.isArray(parsed.customBreeders) ? parsed.customBreeders : [],
             breederAliases: parsed.breederAliases && typeof parsed.breederAliases === 'object' ? parsed.breederAliases : {}
           };
+          await migrateLegacyPhotosIfNeeded();
           saveDB();
           renderAll();
           closeModal();
-          showToast('백업 데이터를 복원했어요.');
+          showToast('JSON 백업 데이터를 복원했어요.');
         } catch (err) {
           showToast('올바른 WITH ROSE 백업 파일이 아닙니다.');
         }
@@ -2215,8 +2698,9 @@
     }
 
     function resetAllData() {
-      openConfirmModal('저장된 모든 장미 기록이 삭제됩니다. 먼저 JSON 백업을 받으셨나요?', () => {
+      openConfirmModal('저장된 모든 장미 기록과 사진이 삭제됩니다. 먼저 백업을 받으셨나요?', async () => {
         try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        await idbClearPhotos();
         db = defaultDB();
         memoryFallback = db;
         renderAll();
@@ -2304,7 +2788,7 @@
       heroImg.addEventListener('error', () => { heroImg.classList.add('hidden'); heroFallback.classList.remove('hidden'); });
       if (heroImg.complete && heroImg.naturalWidth > 0) { heroImg.classList.remove('hidden'); heroFallback.classList.add('hidden'); }
     }
-    function initApp() {
+    async function initApp() {
       const shareBtn = document.getElementById('btn-open-share');
       const settingsBtn = document.getElementById('btn-open-settings');
       if (shareBtn) shareBtn.addEventListener('click', openShareModal);
@@ -2312,6 +2796,11 @@
       initHeroImage();
       renderAll();
       try { initSnowEffect(); } catch (e) {}
+
+      // IndexedDB 사진 로드 및 기존 r.photo 자동 이관
+      await idbGetAllPhotos();
+      await migrateLegacyPhotosIfNeeded();
+      renderAll();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
     else initApp();
