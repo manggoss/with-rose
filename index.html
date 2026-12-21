@@ -965,6 +965,7 @@
       if (tab === 'garden') {
         ui.gardenSubView = 'hub';
         ui.editingRoseId = null;
+        renderGardenSubView();
       }
       ['home', 'garden', 'wishlist', 'note'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
