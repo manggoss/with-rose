@@ -90,7 +90,9 @@
     .ending-credits-box {
       position: relative;
       height: 270px;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       border-radius: 22px;
       background: linear-gradient(180deg, #1b4332 0%, #143226 52%, #2c151b 100%);
       border: 1px solid #c9a24d;
@@ -105,16 +107,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 0 20px;
-      animation: creditsRoll 20s linear infinite;
-    }
-    .ending-credits-box:hover .ending-credits-roll,
-    .ending-credits-box:active .ending-credits-roll {
-      animation-play-state: paused;
-    }
-    @keyframes creditsRoll {
-      0% { transform: translateY(270px); }
-      100% { transform: translateY(-100%); }
+      padding: 120px 20px 140px;
     }
     .chip-active-green { background: var(--green); color: #fff; border-color: var(--green); }
     .chip-active-rose { background: var(--rose); color: #fff; border-color: var(--rose); }
@@ -536,6 +529,27 @@
         <button type="button" data-ntab="seed" onclick="setNoteTab('seed')" class="ntab-btn py-2 rounded-xl text-[12px] font-semibold text-[#586b62]">씨앗 일기</button>
       </div>
 
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-[#73857c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="note-search"
+            type="text"
+            oninput="renderNotes()"
+            placeholder="단어 검색 (품종, 약제, 메모 등)"
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] focus:outline-none focus:border-[#1f5c43]"
+          />
+        </div>
+        <button
+          type="button"
+          id="btn-note-sort"
+          onclick="toggleNoteSort()"
+          class="shrink-0 px-3 py-2 rounded-xl bg-white border border-[#d5e2da] text-[12px] font-semibold text-[#1f5c43] active:scale-95 transition"
+        >날짜순 ▼</button>
+      </div>
+
       <div id="care-filter-row" class="flex gap-2 overflow-x-auto hide-scroll pb-2 mb-2">
         <button type="button" data-cfilter="전체" onclick="setCareFilter('전체')" class="cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-active-green">전체</button>
         <button type="button" data-cfilter="물주기" onclick="setCareFilter('물주기')" class="cfilter-btn shrink-0 px-3 py-1 rounded-full border text-[12px] font-medium chip-idle">물주기</button>
@@ -624,11 +638,13 @@
       activeRotationFocus: '',
       wishFilter: 'all',
       noteTab: 'care',
+      noteSortDir: 'desc',
       careFilter: '전체',
       selectedGroupsInModal: ['모든 장미'],
       selectedRoseIdsInModal: [],
       draftPhotos: [],
       draftCoverId: '',
+      draftForm: null,
       lightbox: null
     };
 
@@ -909,6 +925,7 @@
     }
 
     function closeModal() {
+      stopCreditsScroll();
       const root = document.getElementById('modal-root');
       if (root) root.innerHTML = '';
     }
@@ -963,7 +980,10 @@
       ui.gardenSubView = view;
       ui.editingRoseId = editId;
       if (view === 'add') {
+        ui.draftForm = null;
         initDraftPhotosForRose(editId);
+      } else {
+        ui.draftForm = null;
       }
       ['home', 'garden', 'wishlist', 'note'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
@@ -1631,7 +1651,75 @@
       `;
     }
 
+    function captureDraftForm(editId = '') {
+      const nameEl = document.getElementById('rose-name');
+      if (!nameEl) return;
+      ui.draftForm = {
+        editId: editId || '',
+        name: nameEl.value,
+        breeder: document.getElementById('rose-breeder')?.value || '',
+        date: document.getElementById('rose-date')?.value || '',
+        group: document.getElementById('rose-group')?.value || '',
+        scent: document.getElementById('rose-scent')?.value || '',
+        rating: document.getElementById('rose-rating')?.value || '5',
+        qty: document.getElementById('rose-qty')?.value || '1',
+        label: document.getElementById('rose-label')?.value || '',
+        flower: document.getElementById('rose-flower')?.value || '',
+        growthForm: document.getElementById('rose-growth-form')?.value || '',
+        memo: document.getElementById('rose-memo')?.value || ''
+      };
+    }
+
+    function refreshRoseSelectOptions() {
+      const groupEl = document.getElementById('rose-group');
+      if (groupEl) {
+        const prevGroup = ui.draftForm?.group ?? groupEl.value;
+        const groupOptions = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미').map(g =>
+          `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`
+        ).join('');
+        groupEl.innerHTML = `<option value="">지정 안 함</option>` + groupOptions;
+        if (prevGroup && Array.from(groupEl.options).some(o => o.value === prevGroup)) {
+          groupEl.value = prevGroup;
+        }
+      }
+      const breederEl = document.getElementById('rose-breeder');
+      if (breederEl) {
+        const prevBreeder = ui.draftForm?.breeder ?? breederEl.value;
+        const breederOptions = getAllBreederEntries().map(b =>
+          `<option value="${escapeHtml(b.label)}">${escapeHtml(b.label)}</option>`
+        ).join('');
+        breederEl.innerHTML = `<option value="${UNCLASSIFIED_LABEL}">${UNCLASSIFIED_LABEL}</option>` + breederOptions;
+        if (prevBreeder && Array.from(breederEl.options).some(o => o.value === prevBreeder)) {
+          breederEl.value = prevBreeder;
+        }
+      }
+    }
+
+    function returnFromManagerModal(returnRoseId = '') {
+      closeModal();
+      const targetId = returnRoseId || '';
+      const hasForm = Boolean(document.getElementById('rose-name'));
+      if (hasForm && ui.gardenSubView === 'add') {
+        refreshRoseSelectOptions();
+        if (ui.draftForm && (ui.draftForm.editId || '') === targetId) {
+          const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+          setVal('rose-name', ui.draftForm.name);
+          setVal('rose-date', ui.draftForm.date);
+          setVal('rose-scent', ui.draftForm.scent);
+          setVal('rose-rating', ui.draftForm.rating);
+          setVal('rose-qty', ui.draftForm.qty);
+          setVal('rose-label', ui.draftForm.label);
+          setVal('rose-flower', ui.draftForm.flower);
+          setVal('rose-growth-form', ui.draftForm.growthForm);
+          setVal('rose-memo', ui.draftForm.memo);
+        }
+        return;
+      }
+      openGardenSubView('add', targetId || null);
+    }
+
     function openBreederManagerModal(returnRoseId = '') {
+      captureDraftForm(returnRoseId);
       const entries = getAllBreederEntries();
       const customKeys = new Set((db.customBreeders || []).map(b => b.key));
       const optionsHtml = entries.map(b => `<option value="${escapeHtml(b.key)}">${escapeHtml(b.label)}</option>`).join('');
@@ -1655,7 +1743,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-[18px] font-bold text-[#1f2e28]">육종가 관리 (추가/병합)</h3>
-          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
+          <button type="button" onclick="returnFromManagerModal('${returnRoseId}')" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
         </div>
 
         <div class="card p-3 space-y-2 mb-3">
@@ -1678,7 +1766,7 @@
         </div>
 
         <div class="space-y-1.5 mb-3 max-h-48 overflow-y-auto">${listHtml}</div>
-        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
+        <button type="button" onclick="returnFromManagerModal('${returnRoseId}')" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
       `);
     }
 
@@ -1793,6 +1881,7 @@
         showToast(qty > 1 ? `${name} ${qty}주가 자동 분리되어 등록됐어요.` : `${name}을(를) 나의 장미에 추가했어요.`);
       }
       saveDB();
+      ui.draftForm = null;
       ui.gardenSubView = 'list';
       ui.editingRoseId = null;
       renderGardenSubView();
@@ -1951,10 +2040,12 @@
     }
 
     function deleteStar(id) {
-      db.stars = db.stars.filter(x => x.id !== id);
-      saveDB();
-      renderAll();
-      showToast('완전 삭제했어요.');
+      openConfirmModal('떠난 장미 기록을 완전히 삭제할까요?', () => {
+        db.stars = db.stars.filter(x => x.id !== id);
+        saveDB();
+        renderAll();
+        showToast('완전 삭제했어요.');
+      });
     }
 
     function setWishFilter(f) {
@@ -2111,10 +2202,12 @@
     }
 
     function deleteWish(id) {
-      db.wishes = db.wishes.filter(x => x.id !== id);
-      saveDB();
-      renderAll();
-      showToast('삭제했어요.');
+      openConfirmModal('위시리스트에서 이 장미를 삭제할까요?', () => {
+        db.wishes = db.wishes.filter(x => x.id !== id);
+        saveDB();
+        renderAll();
+        showToast('삭제했어요.');
+      });
     }
 
     function setNoteTab(t) {
@@ -2139,15 +2232,36 @@
       renderNotes();
     }
 
+    function toggleNoteSort() {
+      ui.noteSortDir = ui.noteSortDir === 'desc' ? 'asc' : 'desc';
+      const btn = document.getElementById('btn-note-sort');
+      if (btn) btn.textContent = ui.noteSortDir === 'desc' ? '날짜순 ▼' : '날짜순 ▲';
+      renderNotes();
+    }
+
     function renderNotes() {
       const listEl = document.getElementById('note-list');
       if (!listEl) return;
 
+      const sortBtn = document.getElementById('btn-note-sort');
+      if (sortBtn) sortBtn.textContent = ui.noteSortDir === 'desc' ? '날짜순 ▼' : '날짜순 ▲';
+
+      const q = (document.getElementById('note-search')?.value || '').trim().toLowerCase();
       let items = db.notes.filter(n => n.kind === ui.noteTab);
       if (ui.noteTab === 'care' && ui.careFilter !== '전체') {
         items = items.filter(n => n.careType === ui.careFilter);
       }
-      items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (q) {
+        items = items.filter(n => {
+          const hay = [n.target, n.title, n.careType, n.detail, n.memo, n.date, ...(Array.isArray(n.groupNames) ? n.groupNames : [])]
+            .filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+      items.sort((a, b) => {
+        const cmp = (a.date || '').localeCompare(b.date || '');
+        return ui.noteSortDir === 'desc' ? -cmp : cmp;
+      });
 
       if (!items.length) {
         listEl.innerHTML = `<div class="card p-8 text-center text-[13px] text-[#586b62]">아직 작성된 기록이 없습니다. [+ 기록하기]를 눌러 추가해 보세요.</div>`;
@@ -2297,6 +2411,7 @@
     }
 
     function openGroupManagerModal(returnRoseId = '') {
+      captureDraftForm(returnRoseId);
       const customGroups = db.groups.filter(g => g !== '모든 장미' && g !== '전체 장미');
       const listHtml = customGroups.map((g, idx) => {
         const count = db.roses.filter(r => r.group === g).length;
@@ -2317,7 +2432,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-[18px] font-bold text-[#1f2e28]">장미위치 관리</h3>
-          <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
+          <button type="button" onclick="returnFromManagerModal('${returnRoseId}')" class="text-[13px] font-semibold text-[#586b62] px-2.5 py-1 rounded-lg bg-white border border-[#d5e2da]">← 돌아가기</button>
         </div>
         <div class="flex gap-2 mb-4">
           <input id="gm-new-group" placeholder="새 위치명 (예: 베란다 선반)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#d5e2da] text-[13px]" />
@@ -2329,7 +2444,7 @@
           </div>
           ${listHtml || '<div class="text-[12px] text-[#586b62] text-center py-4">추가된 위치가 없습니다.</div>'}
         </div>
-        <button type="button" onclick="closeModal(); openGardenSubView('add', '${returnRoseId}' || null)" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
+        <button type="button" onclick="returnFromManagerModal('${returnRoseId}')" class="w-full py-3 rounded-xl bg-[#1f5c43] text-white text-[13px] font-semibold">완료</button>
       `);
     }
 
@@ -2462,10 +2577,12 @@
     }
 
     function deleteNote(id) {
-      db.notes = db.notes.filter(n => n.id !== id);
-      saveDB();
-      renderAll();
-      showToast('삭제했어요.');
+      openConfirmModal('이 가드닝 노트 기록을 삭제할까요?', () => {
+        db.notes = db.notes.filter(n => n.id !== id);
+        saveDB();
+        renderAll();
+        showToast('삭제했어요.');
+      });
     }
 
     function handlePhotoUpload(event, hiddenId, previewId) {
@@ -2554,8 +2671,8 @@
             <svg class="w-4 h-4 text-[#586b62]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
           <div class="pt-1">
-            <div class="ending-credits-box" title="누르거나 마우스를 올리면 잠시 멈춥니다">
-              <div class="ending-credits-roll py-6 space-y-6">
+            <div id="credits-box" class="ending-credits-box hide-scroll" title="탭하면 멈춤/재생, 위아래 스크롤 가능">
+              <div class="ending-credits-roll space-y-6">
                 <div class="text-[15px] tracking-wide">
                   <span class="text-[#e5c67b] text-[12px] block mb-1 tracking-[0.2em]">만든이</span>
                   <span class="font-bold text-[19px] text-[#fff8ea] tracking-[0.08em]">서산망고</span>
@@ -2583,10 +2700,82 @@
                 </div>
               </div>
             </div>
-            <p class="text-[11px] text-[#73857c] text-center mt-2">화면을 누르고 있으면 잠시 멈춰요</p>
+            <p id="credits-status-hint" class="text-[11px] text-[#73857c] text-center mt-2">탭하면 멈춤/재생 · 위아래로 직접 스크롤할 수 있어요</p>
           </div>
         </div>
       `, 'modal-sheet-settings');
+      startCreditsScroll();
+    }
+
+    const creditsState = { rafId: null, paused: false, lastTs: 0, dragging: false };
+    function stopCreditsScroll() {
+      if (creditsState.rafId) {
+        cancelAnimationFrame(creditsState.rafId);
+        creditsState.rafId = null;
+      }
+      creditsState.lastTs = 0;
+    }
+
+    function updateCreditsHint() {
+      const hint = document.getElementById('credits-status-hint');
+      if (!hint) return;
+      hint.textContent = creditsState.paused
+        ? '⏸ 일시정지됨 · 다시 탭하면 자동 재생'
+        : '탭하면 멈춤/재생 · 위아래로 직접 스크롤할 수 있어요';
+    }
+
+    function startCreditsScroll() {
+      stopCreditsScroll();
+      const box = document.getElementById('credits-box');
+      if (!box) return;
+      creditsState.paused = false;
+      creditsState.dragging = false;
+      box.scrollTop = 0;
+      updateCreditsHint();
+
+      let touchMoved = false;
+      box.addEventListener('touchstart', () => {
+        touchMoved = false;
+        creditsState.dragging = true;
+      }, { passive: true });
+      box.addEventListener('touchmove', () => {
+        touchMoved = true;
+      }, { passive: true });
+      box.addEventListener('touchend', () => {
+        creditsState.dragging = false;
+        if (touchMoved) {
+          creditsState.lastTs = 0;
+        }
+      }, { passive: true });
+      box.addEventListener('click', () => {
+        if (touchMoved) return;
+        creditsState.paused = !creditsState.paused;
+        creditsState.lastTs = 0;
+        updateCreditsHint();
+      });
+
+      const speedPxPerSec = 32;
+      const tick = (ts) => {
+        const el = document.getElementById('credits-box');
+        if (!el) { stopCreditsScroll(); return; }
+        if (!creditsState.paused && !creditsState.dragging) {
+          if (creditsState.lastTs) {
+            const dt = (ts - creditsState.lastTs) / 1000;
+            const maxScroll = el.scrollHeight - el.clientHeight;
+            if (maxScroll > 0) {
+              el.scrollTop += speedPxPerSec * dt;
+              if (el.scrollTop >= maxScroll - 1) {
+                el.scrollTop = 0;
+              }
+            }
+          }
+          creditsState.lastTs = ts;
+        } else {
+          creditsState.lastTs = 0;
+        }
+        creditsState.rafId = requestAnimationFrame(tick);
+      };
+      creditsState.rafId = requestAnimationFrame(tick);
     }
 
     function openManualModal() {
