@@ -2691,6 +2691,7 @@
                     <div>구이팔쥔장</div>
                     <div>뭉치</div>
                     <div>헤이헤이</div>
+                    <div>연두연두(아날로그버젼)</div>
                   </div>
                 </div>
                 <div class="w-10 h-px bg-[#e5c67b]/60"></div>
@@ -2763,9 +2764,11 @@
             const dt = (ts - creditsState.lastTs) / 1000;
             const maxScroll = el.scrollHeight - el.clientHeight;
             if (maxScroll > 0) {
-              el.scrollTop += speedPxPerSec * dt;
-              if (el.scrollTop >= maxScroll - 1) {
+              const nextTop = el.scrollTop + speedPxPerSec * dt;
+              if (nextTop >= maxScroll - 2) {
                 el.scrollTop = 0;
+              } else {
+                el.scrollTop = nextTop;
               }
             }
           }
